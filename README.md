@@ -12,14 +12,14 @@
 View social infrastructure sites (parks, community spaces, places of worship, and more),
 request scorecards for new areas, and download results for analysis.
 
-> Looking for Python? A companion package,
-> **`socialinfrascorepy`**, is coming soon.
+> Looking for Python? See the companion package
+> [`socialinfrascorepy`](https://github.com/timothyfraser/socialinfrascorepy).
 
 ## Installation
 
 ```r
-# Install from GitHub (requires devtools or remotes)
-devtools::install_github("timothyfraser/socialinfrascorer")
+# Install from GitHub
+remotes::install_github("timothyfraser/socialinfrascorer")
 ```
 
 ## Quick start
@@ -27,11 +27,8 @@ devtools::install_github("timothyfraser/socialinfrascorer")
 ```r
 library(socialinfrascorer)
 
-# 1. Create a client
-cli = client(
-  Sys.getenv("SUPABASE_URL"),
-  Sys.getenv("SUPABASE_ANON_KEY")
-)
+# 1. Create a client (no setup needed)
+cli = client()
 
 # 2. Sign in
 auth = sign_in(cli, Sys.getenv("EMAIL"), Sys.getenv("PASSWORD"))
@@ -144,13 +141,14 @@ Expected output (sample):
 
 ## Environment variables
 
-To use the package and query our database, you will need to set two environmental variables.
-Get your keys from the Social Infrastructure Dashboard!
+No setup is needed: `client()` connects to the public scorecard project. The
+variables below only override the defaults (the argument wins, then the
+variable, then the default).
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `SUPABASE_URL` | Always | Supabase project URL |
-| `SUPABASE_ANON_KEY` | Always | Supabase anon/publishable key |
+| `SUPABASE_URL` | No | Overrides the default Supabase project URL |
+| `SUPABASE_ANON_KEY` | No | Overrides the default public publishable key |
 
 ---
 
@@ -164,8 +162,8 @@ the methodology described in:
 
 The scorecard design strategy behind the Social Infrastructure Scorecard is based on the methods described in:
 
-> Fraser, T., Chen, S., Yin, C., Zhang, X., & Aldrich, D. P. (2025). Urban Anchors, Climate Shocks: Measuring Social Infrastructure and their Exposure to Natural Hazards in U.S. Cities. Cornell Systems Studio.
-> DOI forthcoming.
+> Fraser, T., Chen, S. Y., Yin, C., Zhang, X., & Aldrich, D. P. (2026). Urban Anchors: Measuring a social infrastructure scorecard of density, diversity, and dispersion in US cities. Procedia Computer Science, 288, 170–179.
+> <https://doi.org/10.1016/j.procs.2026.08.196>
 
 
 The scorecard measures three dimensions of social infrastructure in a

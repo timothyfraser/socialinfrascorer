@@ -23,8 +23,10 @@ and PostgREST. No private API URL is required.
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `SUPABASE_URL` | Always | Supabase project URL |
-| `SUPABASE_ANON_KEY` | Always | Supabase anon/publishable key |
+| `SUPABASE_URL` | No | Overrides the default Supabase project URL |
+| `SUPABASE_ANON_KEY` | No | Overrides the default public publishable key |
+
+No setup is needed: the variables only override the defaults.
 
 **Credentials and safety:** The `SUPABASE_URL` is public. Use only the anon
 (publishable) key client-side; never expose a service-role or secret key.
@@ -34,12 +36,7 @@ and PostgREST. No private API URL is required.
 ```{r}
 library(socialinfrascorer)
 
-cli = client(
-  supabase_url    = Sys.getenv("SUPABASE_URL"),
-  anon_key        = Sys.getenv("SUPABASE_ANON_KEY"),
-  access_token    = NULL,
-  refresh_token   = NULL
-)
+cli = client()
 ```
 
 `client()` returns a lightweight list that stores connection parameters and

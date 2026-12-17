@@ -18,35 +18,30 @@ knitr::opts_chunk$set(
 ## Overview
 
 **socialinfrascorer** lets you use the Social Infrastructure Scorecard from R.
-If you use the [Social Infrastructure Scorecard Dashboard](https://github.com/timothyfraser/scorecard),
+If you use the [Social Infrastructure Scorecard website](https://socialinfrastructure.info/),
 this package gives you programmatic access to the same data: view social
 infrastructure sites (parks, community spaces, places of worship, and more),
 request scorecards for new areas, and download results for analysis.
 
-You need two environment variables: `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-These are provided when you sign up for access.
+No setup is needed. The environment variables `SUPABASE_URL` and
+`SUPABASE_ANON_KEY` only override the defaults.
 
 ## Installation
 
 ```{r install}
-devtools::install_github(
-  "timothyfraser/scorecard",
-  subdir = "socialinfrascorer"
-)
+remotes::install_github("timothyfraser/socialinfrascorer")
 ```
 
 ## Step 1 — Create a client
 
 The `client()` function builds a lightweight configuration object that every
-other function in the package requires.
+other function in the package requires. With no arguments it connects to the
+public scorecard project.
 
 ```{r client}
 library(socialinfrascorer)
 
-cli = client(
-  Sys.getenv("SUPABASE_URL"),
-  Sys.getenv("SUPABASE_ANON_KEY")
-)
+cli = client()
 ```
 
 ## Step 2 — Authenticate
@@ -115,9 +110,9 @@ geom = list(
 
 result = submit_request(
   client    = authed,
-  area      = geom,
+  geometry  = geom,
   theme_ids = c(1, 3, 4),
-  query_grid_sqkm = 2
+  sites_grid_sqkm = 2
 )
 ```
 

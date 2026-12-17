@@ -1,0 +1,5 @@
+^CLAUDE\.md$
+^AGENTS\.md$
+^\.claude$
+^tests/test_agent_files\.sh$
+^CITATION\.cff$
