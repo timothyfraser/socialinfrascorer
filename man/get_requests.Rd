@@ -21,7 +21,7 @@ Get request history for the current user
 }
 \examples{
 \dontrun{
-# Needs a free account.
+# Needs a free account and its credentials.
 cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 get_requests(cli, limit = 10)
 }

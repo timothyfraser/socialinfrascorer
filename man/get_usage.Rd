@@ -21,7 +21,7 @@ Get usage summary for a date range
 }
 \examples{
 \dontrun{
-# Needs a free account.
+# Needs a free account and its credentials.
 cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 get_usage(cli, start_date = "2026-12-01")
 }

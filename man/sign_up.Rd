@@ -27,7 +27,7 @@ then call sign_in()."; confirm, then call \code{sign_in()}.
 }
 \examples{
 \dontrun{
-# Creates a free account (a confirmation email is sent).
+# Needs credentials: creates a free account (a confirmation email is sent).
 res = sign_up(client(), "you@example.com", "a-long-password", name = "You")
 }
 }

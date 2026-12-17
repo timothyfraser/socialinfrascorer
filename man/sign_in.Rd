@@ -23,7 +23,7 @@ if that fails you are asked to sign in again.
 }
 \examples{
 \dontrun{
-# Needs a free account (create one once with sign_up()).
+# Needs a free account and its credentials (create one once with sign_up()).
 cli = sign_in(client(), "you@example.com", "a-long-password")$client
 }
 }

@@ -19,9 +19,9 @@ A tibble with the same columns as
 No sign-in needed.
 }
 \examples{
-\donttest{
+\dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
 cli = client()
 area = search_locations(cli, "Ithaca")$area_id[[1]]
 get_boundary_by_area_id(cli, area)
-}
+\dontshow{\}) # examplesIf}
 }

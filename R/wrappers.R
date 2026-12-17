@@ -55,7 +55,7 @@ client = si_client
 #'   \code{user}, and raw \code{data}.
 #' @examples
 #' \dontrun{
-#' # Creates a free account (a confirmation email is sent).
+#' # Needs credentials: creates a free account (a confirmation email is sent).
 #' res = sign_up(client(), "you@example.com", "a-long-password", name = "You")
 #' }
 #' @export
@@ -76,7 +76,7 @@ sign_up = function(client, email, password, name = NULL) {
 #' @return A list with authenticated \code{client}, \code{session}, and raw \code{data}.
 #' @examples
 #' \dontrun{
-#' # Needs a free account (create one once with sign_up()).
+#' # Needs a free account and its credentials (create one once with sign_up()).
 #' cli = sign_in(client(), "you@example.com", "a-long-password")$client
 #' }
 #' @export
@@ -94,7 +94,7 @@ sign_in = si_auth_signin
 #' @return Parsed response payload from Supabase auth.
 #' @examples
 #' \dontrun{
-#' # Needs a free account; works while signed out.
+#' # Needs a free account and its email address; works while signed out.
 #' send_password_reset(client(), email = "you@example.com")
 #' }
 #' @export
@@ -109,7 +109,7 @@ send_password_reset = si_auth_reset_password
 #' @return A list with \code{status}, \code{user_id}, and \code{message}.
 #' @examples
 #' \dontrun{
-#' # Needs a free account, and deleting it cannot be undone.
+#' # Needs a free account and its credentials; deleting it cannot be undone.
 #' cli = sign_in(client(), "you@example.com", "a-long-password")$client
 #' delete_account(cli)
 #' }
@@ -149,10 +149,8 @@ get_theme_keywords = si_get_theme_keywords
 #'   \code{area_type}, \code{area_id}, \code{place_name}, \code{country} and
 #'   \code{state}. Official places (ids not starting with \code{USR}) come
 #'   before areas people added.
-#' @examples
-#' \donttest{
+#' @examplesIf curl::has_internet()
 #' search_locations(client(), "Ithaca")
-#' }
 #' @export
 search_locations = function(client, query, country = NULL, state = NULL, limit = 5L) {
   si_get_polygon_lookup_by_place_name(client, place_name = query, country = country, state = state, limit = limit)
@@ -171,10 +169,8 @@ search_locations = function(client, query, country = NULL, state = NULL, limit =
 #'   is the boundary as a GeoJSON string (a Polygon or MultiPolygon, CRS
 #'   4326); \code{submit_request()} accepts it as is. No rows when the id is
 #'   unknown.
-#' @examples
-#' \donttest{
+#' @examplesIf curl::has_internet()
 #' get_boundary_by_location_id(client(), "000000000000018")
-#' }
 #' @export
 get_boundary_by_location_id = si_get_polygon_by_location_id
 
@@ -187,12 +183,10 @@ get_boundary_by_location_id = si_get_polygon_by_location_id
 #'
 #' @return A tibble with the same columns as
 #'   \code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
-#' @examples
-#' \donttest{
+#' @examplesIf curl::has_internet()
 #' cli = client()
 #' area = search_locations(cli, "Ithaca")$area_id[[1]]
 #' get_boundary_by_area_id(cli, area)
-#' }
 #' @export
 get_boundary_by_area_id = si_get_polygon_by_area_id
 
@@ -208,10 +202,8 @@ get_boundary_by_area_id = si_get_polygon_by_area_id
 #'
 #' @return A tibble with the same columns as
 #'   \code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
-#' @examples
-#' \donttest{
+#' @examplesIf curl::has_internet()
 #' get_boundary_by_place_name(client(), "Los Angeles")
-#' }
 #' @export
 get_boundary_by_place_name = function(client, query, country = NULL, state = NULL) {
   si_get_polygon_by_place_name(client, place_name = query, country = country, state = state)
@@ -228,10 +220,8 @@ get_boundary_by_place_name = function(client, query, country = NULL, state = NUL
 #'
 #' @return A tibble of scorecard results, one row per scoring run, newest
 #'   first (\code{computed_at}). The first row is the current grade.
-#' @examples
-#' \donttest{
+#' @examplesIf curl::has_internet()
 #' get_scorecard(client(), "000000000000018", limit = 5)
-#' }
 #' @export
 get_scorecard = si_get_scorecard_results
 
@@ -249,13 +239,12 @@ get_scorecard = si_get_scorecard_results
 #' @return A tibble with one row per site, including \code{name}, \code{type},
 #'   \code{source_id} and \code{source_confidence}, plus \code{longitude} and
 #'   \code{latitude} (WGS 84) taken from the site's point. There is no
-#'   \code{geometry} column. Sites come from Overture Maps;
-#'   \code{source_confidence} is Overture's 0 to 1 confidence that the place
-#'   exists. Zero rows when the location has no sites.
-#' @examples
-#' \donttest{
+#'   \code{geometry} column. \code{source_confidence} is Overture's 0 to 1
+#'   confidence that the place exists; sites from other sources (some places
+#'   already scored also include Google Places sites) have none. Zero rows
+#'   when the location has no sites.
+#' @examplesIf curl::has_internet()
 #' get_sites(client(), "000000000000018", limit = 50)
-#' }
 #' @export
 get_sites = si_get_sites
 
@@ -279,7 +268,7 @@ get_sites = si_get_sites
 #'   as an error instead of a second request.
 #' @examples
 #' \dontrun{
-#' # Needs a free account.
+#' # Needs a free account and its credentials.
 #' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 #' shape = get_boundary_by_location_id(cli, "000000000000018")$geometry[[1]]
 #' submit_request(cli, shape, name = "my-copy")
@@ -296,7 +285,7 @@ submit_request = si_submit_request
 #'   not exist), including \code{id} and \code{status}.
 #' @examples
 #' \dontrun{
-#' # Needs a free account.
+#' # Needs a free account and its credentials.
 #' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 #' get_request_status(cli, "00000000-0000-4000-8000-000000000000")
 #' }
@@ -312,7 +301,7 @@ get_request_status = si_get_request_status
 #' @return A tibble of request rows, newest first.
 #' @examples
 #' \dontrun{
-#' # Needs a free account.
+#' # Needs a free account and its credentials.
 #' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 #' get_requests(cli, limit = 10)
 #' }
@@ -328,7 +317,7 @@ get_requests = si_get_requests
 #' @return A tibble with usage metrics.
 #' @examples
 #' \dontrun{
-#' # Needs a free account.
+#' # Needs a free account and its credentials.
 #' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 #' get_usage(cli, start_date = "2026-12-01")
 #' }
@@ -372,7 +361,7 @@ get_usage = si_get_usage
 #' A limit of \code{NA} means unlimited.
 #' @examples
 #' \dontrun{
-#' # Needs a free account.
+#' # Needs a free account and its credentials.
 #' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 #' get_remaining_queries(cli)
 #' }

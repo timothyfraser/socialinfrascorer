@@ -24,7 +24,7 @@ No sign-in needed. The usual names of a few official places (for example
 "Los Angeles") are matched by id, as in \code{search_locations()}.
 }
 \examples{
-\donttest{
+\dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
 get_boundary_by_place_name(client(), "Los Angeles")
-}
+\dontshow{\}) # examplesIf}
 }
