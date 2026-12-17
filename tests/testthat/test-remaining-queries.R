@@ -1,5 +1,6 @@
 # Tests for get_remaining_queries() against the fn_fair_use_status RPC.
-# HTTP is mocked with httr2::local_mocked_responses(); nothing hits the network.
+# HTTP goes through the fake backend in helper-fake-backend.R
+# (options(socialinfrascorer.backend = )); nothing hits the network.
 
 fake_url = "https://example.supabase.co"
 
@@ -7,15 +8,12 @@ authed_client = function() {
   si_client(fake_url, anon_key = "anon-key", access_token = "user-token")
 }
 
-# Build a mocked JSON response from a literal JSON string.
-json_response = function(json, status = 200L, url = fake_url) {
-  httr2::response(
-    status_code = status,
-    url = url,
-    method = "POST",
-    headers = list(`Content-Type` = "application/json"),
-    body = charToRaw(json)
-  )
+# Answer every request with a literal JSON string; returns the fake backend
+# so a test can read the requests it recorded.
+local_json_backend = function(json, status = 200L, .env = parent.frame()) {
+  fake = fake_backend(status, json)
+  withr::local_options(socialinfrascorer.backend = fake$fn, .local_envir = .env)
+  fake
 }
 
 free_tier_json = '{
@@ -40,21 +38,20 @@ unlimited_json = '{
 }'
 
 test_that("calls fn_fair_use_status with an empty JSON object body", {
-  seen = new.env()
-  httr2::local_mocked_responses(function(req) {
-    seen$url = req$url
-    seen$body = as.character(jsonlite::toJSON(req$body$data, auto_unbox = TRUE))
-    json_response(free_tier_json)
-  })
+  fake = local_json_backend(free_tier_json)
 
   get_remaining_queries(authed_client())
 
-  expect_equal(seen$url, paste0(fake_url, "/rest/v1/rpc/fn_fair_use_status"))
-  expect_equal(seen$body, "{}")
+  calls = fake$calls()
+  expect_length(calls, 1)
+  expect_equal(calls[[1]]$method, "POST")
+  expect_equal(calls[[1]]$url, paste0(fake_url, "/rest/v1/rpc/fn_fair_use_status"))
+  expect_equal(calls[[1]]$body, "{}")
+  expect_equal(unname(calls[[1]]$headers[["Authorization"]]), "Bearer user-token")
 })
 
 test_that("flattens the free-tier response and computes remaining counts", {
-  httr2::local_mocked_responses(function(req) json_response(free_tier_json))
+  local_json_backend(free_tier_json)
 
   out = get_remaining_queries(authed_client())
 
@@ -99,7 +96,7 @@ test_that("flattens the free-tier response and computes remaining counts", {
 })
 
 test_that("unlimited limits (-1) become NA, and so do their remaining counts", {
-  httr2::local_mocked_responses(function(req) json_response(unlimited_json))
+  local_json_backend(unlimited_json)
 
   out = get_remaining_queries(authed_client())
 
@@ -121,7 +118,7 @@ test_that("unlimited limits (-1) become NA, and so do their remaining counts", {
 test_that("remaining counts never go below zero", {
   over_json = sub('"day_requests": 37', '"day_requests": 250', free_tier_json)
   over_json = sub('"hour_requests": 4', '"hour_requests": 31', over_json)
-  httr2::local_mocked_responses(function(req) json_response(over_json))
+  local_json_backend(over_json)
 
   out = get_remaining_queries(authed_client())
 
@@ -135,10 +132,13 @@ test_that("requires a signed-in client", {
 })
 
 test_that("server errors are surfaced", {
-  httr2::local_mocked_responses(function(req) {
-    json_response('{"message": "JWT expired"}', status = 401L)
-  })
-  expect_error(get_remaining_queries(authed_client()), "401")
+  local_json_backend('{"message": "JWT expired"}', status = 401L)
+  err = expect_error(
+    get_remaining_queries(authed_client()),
+    "JWT expired",
+    class = "si_http_error"
+  )
+  expect_equal(err$status, 401L)
 })
 
 test_that("timestamps with non-UTC offsets are converted to UTC", {

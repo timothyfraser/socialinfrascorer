@@ -5,19 +5,20 @@
 \title{Create a socialinfrascorer API client}
 \usage{
 client(
-  supabase_url = NULL,
-  anon_key = NULL,
+  supabase_url = si_default_url(),
+  anon_key = si_default_key(),
   access_token = NULL,
   refresh_token = NULL
 )
 }
 \arguments{
-\item{supabase_url}{Optional Supabase project URL (e.g. \code{https://project.supabase.co}).
-Defaults to \code{SUPABASE_URL} if set, else the public scorecard project.}
+\item{supabase_url}{Supabase project URL (e.g. \code{https://project.supabase.co}).
+Defaults to the scorecard's public project, or to the environment
+variables above when they are set.}
 
-\item{anon_key}{Optional Supabase anon/publishable API key. Defaults to
-\code{SUPABASE_ANON_KEY} if set, else the public publishable key the
-website ships (row-level security guards the data).}
+\item{anon_key}{Supabase anon/publishable API key. Defaults to the
+scorecard's public key, or to the environment variables above when they
+are set. Never pass a service-role or secret key.}
 
 \item{access_token}{Optional authenticated access token.}
 
@@ -27,10 +28,19 @@ website ships (row-level security guards the data).}
 A client object used by package functions.
 }
 \description{
-No setup is needed: with no arguments the client talks to the public Social
-Infrastructure Scorecard project. The URL and key can be overridden. For
-each, the argument wins, then the environment variable
-(\code{SUPABASE_URL}, \code{SUPABASE_ANON_KEY}), then the default.
+Call \code{client()} with no arguments: it connects to the Social
+Infrastructure Scorecard's public Supabase project. The URL and the
+publishable (anon) key are public by design and built in, so you do not set
+any environment variables. Row level security protects the data; you still
+need \code{sign_in()} for anything that is not public.
+}
+\details{
+For testing or self-hosting you can point the package elsewhere. For the
+URL and the key, the argument wins; then the environment variables
+\code{SI_SUPABASE_URL} and \code{SI_SUPABASE_ANON_KEY}; then the 0.2.x
+names \code{SUPABASE_URL} and \code{SUPABASE_ANON_KEY}, but only when both
+are set (many people have those set for other projects); then the built-in
+public project.
 }
 \examples{
 cli = client()

@@ -1,3 +1,33 @@
+# socialinfrascorer (development version)
+
+* Settings: for the URL and the key, the argument wins; then the
+  `SI_SUPABASE_URL` and `SI_SUPABASE_ANON_KEY` environment variables; then the
+  0.2.x names `SUPABASE_URL` and `SUPABASE_ANON_KEY`, but only when both are
+  set (many people have those set for other projects, and pairing one
+  project's URL with another's key fails confusingly); then the built-in
+  public project and its publishable key. `client()` still needs no setup.
+* Every request now goes through one internal HTTP choke point. Desktop R uses
+  httr2 (still in Imports, so a normal install works), and inside webR the
+  package switches to a browser backend that sends a synchronous
+  `XMLHttpRequest` through `webr::eval_js()`. Choose one explicitly with
+  `options(socialinfrascorer.backend = "httr2")` or `"webr"`.
+* HTTP errors now report Supabase's own message (for example "Invalid login
+  credentials") as an `si_http_error` condition, instead of httr2's generic
+  "HTTP 400 Bad Request".
+* Sites come from Overture Maps (open data); the documentation no longer
+  describes keyword search.
+* The authentication error now tells you to call `sign_in()` (it named a
+  function that does not exist).
+* `get_themes()` and `get_theme_keywords()` are no longer exported. They remain
+  available as `socialinfrascorer:::get_themes()` and
+  `socialinfrascorer:::get_theme_keywords()`.
+* `submit_request()` no longer documents `sites_grid_sqkm` or `n_keywords`.
+  Both are still accepted by name and ignored with a warning; pass the
+  remaining arguments by name, since `n_keywords` was the third positional
+  argument.
+* Tests use a fake HTTP backend (`options(socialinfrascorer.backend = )`) and
+  never reach the network.
+
 # socialinfrascorer 0.2.2
 
 * `DESCRIPTION` now gives the licence as `file LICENSE`, the Socialinfrascorer
@@ -42,4 +72,5 @@
 
 # socialinfrascorer 0.1.0
 
-* Initial release.
+* Initial release: Supabase Auth and PostgREST client (sign-up/sign-in,
+  polygon lookup, request submission, scorecard and sites, account and usage).

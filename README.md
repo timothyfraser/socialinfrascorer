@@ -8,7 +8,7 @@
 
 <img src="man/figures/logo.png" align="right" height="300" alt="socialinfrascorer logo" class="si-home-logo" />
 
-**`socialinfrascorer`** lets you use the [Social Infrastructure Scorecard](articles/dashboard.html) from R.
+**`socialinfrascorer`** lets you use the [Social Infrastructure Scorecard](https://socialinfrastructure.info/) from R.
 View social infrastructure sites (parks, community spaces, places of worship, and more),
 request scorecards for new areas, and download results for analysis.
 
@@ -31,7 +31,7 @@ library(socialinfrascorer)
 cli = client()
 
 # 2. Sign in
-auth = sign_in(cli, Sys.getenv("EMAIL"), Sys.getenv("PASSWORD"))
+auth = sign_in(cli, "you@example.com", "your-password")
 authed = auth$client
 
 # 3. Look up a neighborhood boundary
@@ -132,23 +132,25 @@ Expected output (sample):
 |------|-----------|
 | **Auth** | `sign_up()`, `sign_in()`, `send_password_reset()`, `delete_account()` |
 | **Boundaries** | `search_locations()`, `get_boundary_by_osm_id()`, `get_boundary_by_place_name()`, ... |
-| **Themes** | `get_themes()`, `get_theme_keywords()` |
 | **Requests** | `submit_request()`, `get_request_status()`, `get_requests()` |
 | **Scorecard** | `get_scorecard()`, `get_sites()` |
 | **Account** | `get_subscription()`, `get_usage()`, `get_remaining_queries()` |
 
 ---
 
-## Environment variables
+## Connection
 
 No setup is needed: `client()` connects to the public scorecard project. The
 variables below only override the defaults (the argument wins, then the
-variable, then the default).
+`SI_` variables, then the 0.2.x names when both are set, then the default).
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `SUPABASE_URL` | No | Overrides the default Supabase project URL |
-| `SUPABASE_ANON_KEY` | No | Overrides the default public publishable key |
+| `SI_SUPABASE_URL` | No | Overrides the default Supabase project URL |
+| `SI_SUPABASE_ANON_KEY` | No | Overrides the default public publishable key |
+| `SUPABASE_URL` + `SUPABASE_ANON_KEY` | No | 0.2.x names; used only when both are set |
+
+Sites come from [Overture Maps](https://overturemaps.org/) (open data).
 
 ---
 

@@ -1,24 +1,27 @@
 #' Get current subscription profile
 #'
-#' @param client A client from `si_client()` authenticated with `si_auth_signin()`.
+#' @param client A client from `client()` authenticated with `sign_in()`.
 #' @return A tibble for the authenticated user's profile row.
 #' @keywords internal
 #' @noRd
 si_get_subscription = function(client) {
   si_require_auth(client)
-  req = httr2::request(paste0(client$supabase_url, "/rest/v1/profiles")) |>
-    si_add_common_headers(client = client, use_auth = TRUE) |>
-    httr2::req_url_query(
+  data = si_perform(
+    client,
+    "/rest/v1/profiles",
+    method = "GET",
+    query = list(
       select = "id,display_name,role,subscription_tier,created_at,updated_at",
       limit = 1
-    )
-  data = si_parse_response(httr2::req_perform(req))
+    ),
+    auth = TRUE
+  )
   si_as_tibble(data)
 }
 
 #' Get usage summary for date range
 #'
-#' @param client A client from `si_client()` authenticated with `si_auth_signin()`.
+#' @param client A client from `client()` authenticated with `sign_in()`.
 #' @param start_date Optional start date (`YYYY-MM-DD`).
 #' @param end_date Optional end date (`YYYY-MM-DD`).
 #' @return A tibble from `fn_get_user_usage`.
@@ -40,15 +43,15 @@ si_get_usage = function(client,
     NULL
   }
 
-  req = httr2::request(paste0(client$supabase_url, "/rest/v1/rpc/fn_get_user_usage")) |>
-    si_add_common_headers(client = client, use_auth = TRUE) |>
-    httr2::req_body_json(
-      list(
-        p_start_date = start_val,
-        p_end_date = end_val
-      )
-    )
-  data = si_parse_response(httr2::req_perform(req))
+  data = si_perform(
+    client,
+    "/rest/v1/rpc/fn_get_user_usage",
+    body = list(
+      p_start_date = start_val,
+      p_end_date = end_val
+    ),
+    auth = TRUE
+  )
   si_as_tibble(data)
 }
 
@@ -58,20 +61,20 @@ si_get_usage = function(client,
 #' own account via `auth.uid()`) and flattens its nested JSON into one row.
 #' A limit of `-1` from the server means unlimited and is returned as `NA`.
 #'
-#' @param client A client from `si_client()` authenticated with `si_auth_signin()`.
+#' @param client A client from `client()` authenticated with `sign_in()`.
 #'
 #' @return A one-row tibble; see `get_remaining_queries()` for the columns.
 #' @keywords internal
 #' @noRd
 si_get_remaining_queries = function(client) {
   si_require_auth(client)
-  req = httr2::request(
-    paste0(client$supabase_url, "/rest/v1/rpc/fn_fair_use_status")
-  ) |>
-    si_add_common_headers(client = client, use_auth = TRUE) |>
-    httr2::req_body_json(structure(list(), names = character(0)))
-
-  data = si_parse_response(httr2::req_perform(req))
+  # An empty JSON object `{}` as the body, as 0.2.2 sent it.
+  data = si_perform(
+    client,
+    "/rest/v1/rpc/fn_fair_use_status",
+    body = structure(list(), names = character(0)),
+    auth = TRUE
+  )
   si_fair_use_tibble(data)
 }
 
