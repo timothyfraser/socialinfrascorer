@@ -26,7 +26,8 @@ returns without error and says "Check your email to confirm your account,
 then call sign_in()."; confirm, then call \code{sign_in()}.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontrun{
+# Creates a free account (a confirmation email is sent).
 res = sign_up(client(), "you@example.com", "a-long-password", name = "You")
-\dontshow{\}) # examplesIf}
+}
 }

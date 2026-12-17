@@ -21,7 +21,7 @@ No sign-in needed.
 \examples{
 \donttest{
 cli = client()
-area = search_locations(cli, "Berkeley")$area_id[[1]]
+area = search_locations(cli, "Ithaca")$area_id[[1]]
 get_boundary_by_area_id(cli, area)
 }
 }

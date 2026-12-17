@@ -23,6 +23,6 @@ No sign-in needed.
 }
 \examples{
 \donttest{
-get_scorecard(client(), "000000000000020", limit = 5)
+get_scorecard(client(), "000000000000018", limit = 5)
 }
 }

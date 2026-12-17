@@ -32,8 +32,8 @@ A client object used by package functions.
 Call \code{client()} with no arguments: it connects to the Social
 Infrastructure Scorecard's public Supabase project. The URL and the
 publishable (anon) key are public by design and built in, so you do not set
-any environment variables. Row level security protects the data; you still
-need \code{sign_in()} for anything that is not public.
+any environment variables. Reading needs no account; you need a free
+account and \code{sign_in()} only to score a new area.
 }
 \details{
 For testing or self-hosting you can point the package elsewhere. For the
@@ -46,9 +46,12 @@ public project. If either \code{SI_SUPABASE_*} variable is set, the
 different sources.
 
 Reading data (locations, boundaries, scorecards, sites) needs no account.
+Reads send your token when you are signed in, and the public key otherwise.
 Signing in keeps your session inside the client: a sign-in that is about to
 expire is renewed automatically, and your copy of the client sees the new
-token.
+token. Failed requests raise an R condition of class \code{si_http_error}
+that carries the server's message and status; over a fair-use limit the
+message says when to try again.
 }
 \examples{
 cli = client()

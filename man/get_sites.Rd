@@ -17,19 +17,18 @@ get_sites(client, location_id, limit = Inf)
 A tibble with one row per site, including \code{name}, \code{type},
 \code{source_id} and \code{source_confidence}, plus \code{longitude} and
 \code{latitude} (WGS 84) taken from the site's point. There is no
-\code{geometry} column. \code{source_confidence} is Overture's 0 to 1
-confidence that the place exists (Overture places are kept only above
-0.90); Google Places sites have none. Zero rows when the location has
-no sites.
+\code{geometry} column. Sites come from Overture Maps;
+\code{source_confidence} is Overture's 0 to 1 confidence that the place
+exists. Zero rows when the location has no sites.
 }
 \description{
-No sign-in needed. Sites are read in pages of 1,000 (ordered by \code{id})
-until every site is in hand or \code{limit} is reached, with a short pause
-between pages. A large city has over 10,000 sites, so pass \code{limit} to
-take just a sample.
+No sign-in needed. Every site of the place is returned: the function pages
+through the sites internally (ordered by \code{id}) until all are in hand or
+\code{limit} is reached, with a short pause between pages. A large city has
+many thousands of sites, so pass \code{limit} to take just a sample.
 }
 \examples{
 \donttest{
-get_sites(client(), "000000000000003", limit = 50)
+get_sites(client(), "000000000000018", limit = 50)
 }
 }

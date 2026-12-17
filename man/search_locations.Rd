@@ -31,6 +31,6 @@ still finds them, listed first with their real name.
 }
 \examples{
 \donttest{
-search_locations(client(), "Los Angeles")
+search_locations(client(), "Ithaca")
 }
 }

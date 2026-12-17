@@ -16,19 +16,19 @@ description: Use to read a finished scorecard (grade A to E, density, diversity,
 
 ## Steps
 
-All calls need a signed-in client, `authed`, from [`si-get-started`](../si-get-started/SKILL.md): `authed = sign_in(client(), email, password)$client`.
+These reads need no account. Use `cli = client()`; for a place you scored yourself, `result$location_id` comes from [`si-score-area`](../si-score-area/SKILL.md).
 
-1. **Get the scorecard** by `location_id` or `osm_id`. It holds the grade (A to E) and the density, diversity and dispersion results. Read the columns the result actually has; do not assume names. Arguments: `?get_scorecard`.
+1. **Get the scorecard** by `location_id` (required). It holds the grade (A to E) and the density, diversity and dispersion results. Read the columns the result actually has; do not assume names. Arguments: `?get_scorecard`.
 
 ```r
-scores = get_scorecard(authed, location_id = result$location_id)
+scores = get_scorecard(cli, location_id = "000000000000018")
 print(scores)
 ```
 
-2. **Get the sites.** One row per site, with `name`, `type`, `source_id` and `source_confidence`. A call returns at most 1,000 rows. Arguments: `?get_sites`.
+2. **Get the sites.** One row per site, with `name`, `type`, `source_id`, `source_confidence`, `longitude` and `latitude`. It returns every site of the place (paged internally); pass `limit` for a sample. Arguments: `?get_sites`.
 
 ```r
-sites = get_sites(authed, location_id = result$location_id)
+sites = get_sites(cli, location_id = "000000000000018")
 head(sites)
 ```
 
@@ -38,10 +38,10 @@ head(sites)
 table(sites$type)
 ```
 
-4. **Say what `source_confidence` means** if it matters. It is Overture's 0 to 1 confidence that the place exists. Overture places are kept above 0.90. Google Places sites have none, so it is empty for them.
+4. **Say what `source_confidence` means** if it matters. Sites come from Overture Maps; it is Overture's 0 to 1 confidence that the place exists.
 
 5. **Cite** the scorecard when the user publishes: `citation("socialinfrascorer")`.
 
 ## Do not
 
-Assume the sites table is complete when it has 1,000 rows (that is the cap); invent a grade or column; fill an empty `source_confidence` with a number.
+Pass a small `limit` and then treat the table as complete; invent a grade or column; fill an empty `source_confidence` with a number.

@@ -71,6 +71,7 @@ si_submit_request = function(client,
 #'
 #' @return A tibble with one row, or an empty tibble if not found.
 #' @keywords internal
+#' @noRd
 si_get_request_status = function(client, request_id) {
   si_require_auth(client)
   if (!is.character(request_id) || length(request_id) != 1 || nchar(trimws(request_id)) == 0) {

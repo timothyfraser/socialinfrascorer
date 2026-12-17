@@ -13,11 +13,12 @@ delete_account(client)
 A list with \code{status}, \code{user_id}, and \code{message}.
 }
 \description{
-Delete the currently authenticated account
+This cannot be undone. The account you are signed in as is deleted for good.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontrun{
+# Needs a free account, and deleting it cannot be undone.
 cli = sign_in(client(), "you@example.com", "a-long-password")$client
 delete_account(cli)
-\dontshow{\}) # examplesIf}
+}
 }

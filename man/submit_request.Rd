@@ -41,9 +41,10 @@ Sites for the new area are drawn from Overture Maps (open data) and
 scored server-side. Poll \code{get_request_status()} until it finishes.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontrun{
+# Needs a free account.
 cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
-shape = get_boundary_by_location_id(cli, "000000000000003")$geometry[[1]]
+shape = get_boundary_by_location_id(cli, "000000000000018")$geometry[[1]]
 submit_request(cli, shape, name = "my-copy")
-\dontshow{\}) # examplesIf}
+}
 }

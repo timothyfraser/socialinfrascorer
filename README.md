@@ -27,18 +27,25 @@ remotes::install_github("timothyfraser/socialinfrascorer")
 ```r
 library(socialinfrascorer)
 
-# 1. Create a client (no setup needed)
+# 1. Create a client (no setup, no account needed to read)
 cli = client()
 
-# 2. Sign in
-auth = sign_in(cli, "you@example.com", "your-password")
-authed = auth$client
+# 2. Find a place, then read its scorecard and sites
+search_locations(cli, "Ithaca")
+scores = get_scorecard(cli, "000000000000018")
+sites = get_sites(cli, "000000000000018")
 
-# 3. Look up a neighborhood boundary
-poly = get_boundary_by_osm_id(authed, osm_id = 5128581)
+# 3. Look up its boundary (geometry is a GeoJSON string)
+poly = get_boundary_by_location_id(cli, "000000000000018")
+```
 
-# 4. Get the scorecard
-scores = get_scorecard(authed, osm_id = 5128581)
+Scoring a new area needs a free account. Create it once with `sign_up()`
+(it sends a confirmation email), then:
+
+```r
+authed = sign_in(client(), "you@example.com", "your-password")$client
+submit_request(authed, poly$geometry[[1]], name = "my-copy")
+get_remaining_queries(authed)   # what is left of your fair-use allowance
 ```
 
 See `vignette("get-started")` for a more detailed walkthrough.
@@ -46,21 +53,12 @@ See `vignette("get-started")` for a more detailed walkthrough.
 ## Example query and output
 
 ```r
-# Example: retrieve a boundary by place name
-boundary = get_boundary_by_place_name(
-  authed,
-  query = "Ithaca",
-  state = "NY"
-)
+# Example: retrieve a boundary by place name (no account needed)
+boundary = get_boundary_by_place_name(cli, query = "Ithaca", state = "NY")
 ```
 
-Expected output (sample):
-
-```text
-# A tibble: 1 x 8
-  location_id osm_id  place_name county state country area_km2 geom_type
-        84217 5128581 Ithaca     Tompkins NY    US       15.41 Polygon
-```
+The result is a tibble with `location_id`, `area_type`, `area_id`,
+`bounds_id`, `name`, `display_name` and `geometry`.
 
 ## Example Site Types
 
@@ -130,11 +128,10 @@ Expected output (sample):
 
 | Area | Functions |
 |------|-----------|
-| **Auth** | `sign_up()`, `sign_in()`, `send_password_reset()`, `delete_account()` |
-| **Boundaries** | `search_locations()`, `get_boundary_by_osm_id()`, `get_boundary_by_place_name()`, ... |
-| **Requests** | `submit_request()`, `get_request_status()`, `get_requests()` |
-| **Scorecard** | `get_scorecard()`, `get_sites()` |
-| **Account** | `get_subscription()`, `get_usage()`, `get_remaining_queries()` |
+| **Read (no account)** | `search_locations()`, `get_boundary_by_location_id()`, `get_boundary_by_area_id()`, `get_boundary_by_place_name()`, `get_scorecard()`, `get_sites()` |
+| **Auth** | `sign_up()`, `sign_in()`, `send_password_reset()`, `delete_account()` (cannot be undone) |
+| **Requests (free account)** | `submit_request()`, `get_request_status()`, `get_requests()` |
+| **Fair use (free account)** | `get_usage()`, `get_remaining_queries()` |
 
 ---
 

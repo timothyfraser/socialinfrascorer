@@ -20,8 +20,9 @@ A tibble with usage metrics.
 Get usage summary for a date range
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontrun{
+# Needs a free account.
 cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 get_usage(cli, start_date = "2026-12-01")
-\dontshow{\}) # examplesIf}
+}
 }

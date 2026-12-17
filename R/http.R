@@ -25,7 +25,7 @@
 #' one (renewed first when under 60 s are left), otherwise the publishable key.
 #'
 #' @param client A client from `client()`.
-#' @param path Path below the Supabase URL, e.g. `"/rest/v1/rpc/fn_get_themes"`.
+#' @param path Path below the Supabase URL, e.g. `"/rest/v1/rpc/fn_fair_use_status"`.
 #' @param method HTTP method.
 #' @param body Optional R object sent as a JSON body.
 #' @param query Optional named list of query parameters.

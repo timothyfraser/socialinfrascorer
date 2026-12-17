@@ -22,5 +22,5 @@ new scorecard requests without writing code.
 
 **Coming soon.**
 
-For early access and updates, follow the main repository:
-<https://github.com/timothyfraser/scorecard>
+For early access and updates, follow the package repository:
+<https://github.com/timothyfraser/socialinfrascorer>

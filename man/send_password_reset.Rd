@@ -20,7 +20,8 @@ signed-in user's own email is used; signed out with no \code{email} is an
 error.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontrun{
+# Needs a free account; works while signed out.
 send_password_reset(client(), email = "you@example.com")
-\dontshow{\}) # examplesIf}
+}
 }

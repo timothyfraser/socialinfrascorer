@@ -22,7 +22,8 @@ under a minute left, the next request renews it through the refresh token;
 if that fails you are asked to sign in again.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontrun{
+# Needs a free account (create one once with sign_up()).
 cli = sign_in(client(), "you@example.com", "a-long-password")$client
-\dontshow{\}) # examplesIf}
+}
 }

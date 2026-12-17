@@ -20,8 +20,9 @@ A tibble of request rows, newest first.
 Get request history for the current user
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontrun{
+# Needs a free account.
 cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 get_requests(cli, limit = 10)
-\dontshow{\}) # examplesIf}
+}
 }
