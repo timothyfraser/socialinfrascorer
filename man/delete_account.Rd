@@ -17,7 +17,7 @@ This cannot be undone. The account you are signed in as is deleted for good.
 }
 \examples{
 \dontrun{
-# Needs a free account, and deleting it cannot be undone.
+# Needs a free account and its credentials; deleting it cannot be undone.
 cli = sign_in(client(), "you@example.com", "a-long-password")$client
 delete_account(cli)
 }

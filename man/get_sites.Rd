@@ -17,9 +17,10 @@ get_sites(client, location_id, limit = Inf)
 A tibble with one row per site, including \code{name}, \code{type},
 \code{source_id} and \code{source_confidence}, plus \code{longitude} and
 \code{latitude} (WGS 84) taken from the site's point. There is no
-\code{geometry} column. Sites come from Overture Maps;
-\code{source_confidence} is Overture's 0 to 1 confidence that the place
-exists. Zero rows when the location has no sites.
+\code{geometry} column. \code{source_confidence} is Overture's 0 to 1
+confidence that the place exists; sites from other sources (some places
+already scored also include Google Places sites) have none. Zero rows
+when the location has no sites.
 }
 \description{
 No sign-in needed. Every site of the place is returned: the function pages
@@ -28,7 +29,7 @@ through the sites internally (ordered by \code{id}) until all are in hand or
 many thousands of sites, so pass \code{limit} to take just a sample.
 }
 \examples{
-\donttest{
+\dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
 get_sites(client(), "000000000000018", limit = 50)
-}
+\dontshow{\}) # examplesIf}
 }

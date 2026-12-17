@@ -20,7 +20,7 @@ Get status of a submitted request
 }
 \examples{
 \dontrun{
-# Needs a free account.
+# Needs a free account and its credentials.
 cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
 get_request_status(cli, "00000000-0000-4000-8000-000000000000")
 }

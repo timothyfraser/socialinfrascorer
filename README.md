@@ -94,7 +94,7 @@ The result is a tibble with `location_id`, `area_type`, `area_id`,
   <figure>
     <img src="https://images.unsplash.com/photo-1649451898726-1ed602692cec?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
         alt="Place of Worship" 
-        title = "Photo from Unspalsh: https://images.unsplash.com/photo-1649451898726-1ed602692cec"/>
+        title = "Photo from Unsplash: https://images.unsplash.com/photo-1649451898726-1ed602692cec"/>
     <figcaption><a href="https://unsplash.com/photos/a-couple-of-little-girls-standing-next-to-each-other-zCdwnXypWnY">Place of Worship</a></figcaption>
   </figure>
 
@@ -147,7 +147,8 @@ variables below only override the defaults (the argument wins, then the
 | `SI_SUPABASE_ANON_KEY` | No | Overrides the default public publishable key |
 | `SUPABASE_URL` + `SUPABASE_ANON_KEY` | No | 0.2.x names; used only when both are set |
 
-Sites come from [Overture Maps](https://overturemaps.org/) (open data).
+Sites for new requests come from [Overture Maps](https://overturemaps.org/) (open data). Some places already on
+the scorecard also include sites from Google Places.
 
 ---
 
@@ -184,7 +185,6 @@ score.
 
 ## License
 
-> **`socialinfrascorer` Source-Available License v1.0**. 
-> You may use unmodified copies,
-> but modification and distribution of modified versions are not permitted.
-> See [`LICENSE`](LICENSE).
+`socialinfrascorer` is free software under the
+[GNU General Public License, version 3](https://www.gnu.org/licenses/gpl-3.0.html)
+(GPL-3). The full text is in `LICENSE.md` in the source repository.

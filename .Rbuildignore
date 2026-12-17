@@ -9,3 +9,8 @@
 ^\.claude$
 ^tests/test_agent_files\.sh$
 ^CITATION\.cff$
+^LICENSE\.md$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^\.git$
+^\.gitignore$

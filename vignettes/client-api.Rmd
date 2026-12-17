@@ -69,8 +69,9 @@ get_sites(client, location_id, limit = Inf)
 - `get_scorecard()` returns density, diversity, dispersion, and composite
   scores for a `location_id`.
 - `get_sites()` returns every site of the place (paged internally), with
-  `longitude` and `latitude` columns. Sites come from Overture Maps (open
-  data). Pass `limit` to take a sample.
+  `longitude` and `latitude` columns. Sites for new requests come from
+  Overture Maps (open data); some places already on the scorecard also
+  include sites from Google Places. Pass `limit` to take a sample.
 
 ## Authentication
 
@@ -120,7 +121,7 @@ get_usage(client, start_date = NULL, end_date = NULL)
 get_remaining_queries(client)
 ```
 
-- `get_usage()` summarises request and query counts in a date range.
+- `get_usage()` summarizes request and query counts in a date range.
 - `get_remaining_queries()` returns the signed-in user's fair-use allowance as
   one row: limits, current usage, `remaining_today`, `remaining_this_hour`,
   and when the hourly and daily windows reset. A limit of `NA` means

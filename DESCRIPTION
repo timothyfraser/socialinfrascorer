@@ -1,13 +1,13 @@
 Package: socialinfrascorer
 Type: Package
-Title: Supabase Client for Social Infrastructure Scorecard
-Version: 0.2.2.9000
+Title: Read and Request Social Infrastructure Scorecards
+Version: 0.3.0
 Authors@R: c(
     person(
       "Timothy",
       "Fraser",
-      email = "timothy@example.com",
-      role = c("aut", "cre"),
+      email = "tmf77@cornell.edu",
+      role = c("aut", "cre", "cph"),
       comment = c(
         ORCID = "0000-0002-4509-0244",
         URL = "https://timothyfraser.com"
@@ -15,21 +15,26 @@ Authors@R: c(
     ),
     person("Nabira", "Ahmad", role = "aut")
   )
-Author: Timothy Fraser [aut, cre]
-Maintainer: Timothy Fraser <tmf77@cornell.edu>
-Description: Client package for the Social Infrastructure Scorecard.
-    Communicates exclusively through Supabase Auth and PostgREST APIs.
-    Supports signup/signin, polygon lookup, request submission (sites
-    from Overture Maps open data), scorecard downloads, and account
-    management. No direct Plumber API access is required. HTTP goes
-    through one internal choke point: 'httr2' on desktop R, or a
-    synchronous browser request inside 'webR'.
+Description: Reads and requests results from the Social Infrastructure
+    Scorecard <https://socialinfrastructure.info/>, a free service that
+    grades neighborhoods on the density, diversity and dispersion of their
+    social infrastructure, such as parks, libraries and community centers,
+    following Fraser et al. (2026) <doi:10.1016/j.procs.2026.08.196>.
+    Without an account, users can search places and download their
+    boundaries as GeoJSON, their scorecards and the sites behind them.
+    Sites for new requests come from Overture Maps open data. With a free
+    account, users can
+    request a scorecard for a new area and check their fair-use limits. All
+    calls go through the service's 'Supabase' authentication and 'PostgREST'
+    interfaces, using 'httr2' in desktop R or a browser request inside
+    'webR'.
 URL: https://socialinfrastructure.info/,
     https://github.com/timothyfraser/socialinfrascorer
 BugReports: https://github.com/timothyfraser/socialinfrascorer/issues
 Depends: R (>= 4.1.0)
-License: file LICENSE
+License: GPL-3
 Encoding: UTF-8
+Language: en-US
 Roxygen: list(markdown = TRUE)
 Imports:
     httr2 (>= 1.0.0),
@@ -43,7 +48,8 @@ Suggests:
     sf,
     osmdata,
     knitr,
-    rmarkdown
+    rmarkdown,
+    spelling
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/Needs/website: pkgdown

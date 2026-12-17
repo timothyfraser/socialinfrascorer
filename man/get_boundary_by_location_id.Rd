@@ -23,7 +23,7 @@ unknown.
 No sign-in needed.
 }
 \examples{
-\donttest{
+\dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
 get_boundary_by_location_id(client(), "000000000000018")
-}
+\dontshow{\}) # examplesIf}
 }

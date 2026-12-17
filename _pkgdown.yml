@@ -47,7 +47,7 @@ home:
       license:
         title: LICENSE
         text: |
-          [Source-Available License](https://github.com/timothyfraser/socialinfrascorer/blob/main/LICENSE)
+          [GPL-3](https://github.com/timothyfraser/socialinfrascorer/blob/main/LICENSE.md)
       community:
         title: COMMUNITY
         text: |

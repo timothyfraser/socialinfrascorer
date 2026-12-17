@@ -23,7 +23,7 @@ first (\code{computed_at}). The first row is the current grade.
 No sign-in needed.
 }
 \examples{
-\donttest{
+\dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
 get_scorecard(client(), "000000000000018", limit = 5)
-}
+\dontshow{\}) # examplesIf}
 }

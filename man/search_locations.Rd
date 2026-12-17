@@ -30,7 +30,7 @@ name (for example "Los Angeles", "New York", "Oklahoma City", "Berkeley")
 still finds them, listed first with their real name.
 }
 \examples{
-\donttest{
+\dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
 search_locations(client(), "Ithaca")
-}
+\dontshow{\}) # examplesIf}
 }

@@ -1,34 +1,66 @@
-# socialinfrascorer (development version)
+# socialinfrascorer 0.3.0
 
-* Errors (B1): every HTTP failure is one `si_http_error` condition with
+* First CRAN release.
+* Reading needs no account: `search_locations()`, the three
+  `get_boundary_by_*()` functions, `get_scorecard()` and `get_sites()` work
+  signed out. Scoring a new area still needs a free account.
+* The license is now GPL-3. It was the Socialinfrascorer Source-Available
+  License v1.0.
+* Errors: one `si_http_error` condition with the server's own message and
+  status. Over a fair-use limit, it says when to try again.
+* All sites: `get_sites()` pages through every site of a place; `limit` now
+  defaults to `Inf`.
+* Usable shapes: `get_sites()` returns `longitude` and `latitude`; the
+  boundary functions return `geometry` as a GeoJSON string that
+  `submit_request()` accepts as is.
+* Place search: "Los Angeles", "New York", "Oklahoma City" and "Berkeley"
+  are found. Official places come first.
+* Renewed sign-ins: a sign-in about to expire is renewed and saved inside the
+  client.
+* Time limits and retries: 60 seconds per request. Reads retry at most twice
+  on a connection failure or a 502, 503 or 504. Nothing else is retried.
+* Accounts: `sign_up()` tells you when to confirm your email.
+  `send_password_reset()` takes an `email` and works signed out.
+* Settings: `SI_SUPABASE_URL` and `SI_SUPABASE_ANON_KEY` override the built-in
+  project. The 0.2.x names count only when both are set.
+* Removed `get_boundary_by_osm_id()` and the `osm_id` argument of
+  `get_scorecard()`.
+* Removed `get_subscription()`; use `get_remaining_queries()`.
+* `get_themes()` and `get_theme_keywords()` are no longer exported.
+* `submit_request()` no longer takes `theme_ids`, `n_keywords` or
+  `sites_grid_sqkm`.
+
+## Details
+
+* Errors: every HTTP failure is one `si_http_error` condition with
   `status` and `message` fields. The message is read from `message`, then
   `msg`, then `error_description`, then `error`, and raw JSON is never shown
   when a message exists. When the server says when to come back
   (`retry_at`), the message ends "Try again after <your local time>." and the
   condition has a `retry_at` field (POSIXct).
-* Reads without an account (B2): the request layer sends your access token
+* Reads without an account: the request layer sends your access token
   when you are signed in and the built-in publishable key when you are not.
   Calls that need an account (`auth = TRUE` internally) are refused before any
   network call, with a message that says accounts are free and names
   `sign_up()` and `sign_in()`.
-* Renewed sign-ins (B6): the session (access token, refresh token, expiry,
+* Renewed sign-ins: the session (access token, refresh token, expiry,
   email) now lives in an environment inside the client, so a token renewed
   during a call is seen by your copy of the client. When a token has under 60
   seconds left, the next request renews it through the refresh token; if that
   fails you get an `si_http_error` asking you to call `sign_in()` again.
   `client$access_token` and `client$refresh_token` still read the live values.
-* Time limits and retries (B7): each request times out after 60 seconds.
+* Time limits and retries: each request times out after 60 seconds.
   Reads retry at most twice, after `getOption("socialinfrascorer.retry_pause", 1)`
   seconds, on a connection failure or HTTP 502, 503 or 504. Nothing else is
   retried: not a 429, not a time-out, not sign-in, sign-up, renewal or
   `submit_request()`.
-* Accounts (B8): `sign_up()` sends the display name in a top-level `data`
+* Accounts: `sign_up()` sends the display name in a top-level `data`
   field and reads the token at the top level of the reply; when the reply has
   no token it returns without error and says "Check your email to confirm
   your account, then call sign_in()." `send_password_reset()` gains an `email`
   argument and works signed out; with no `email` it uses the signed-in user's
   email, and signed out it errors, naming `email`.
-* Settings (B10): if either `SI_SUPABASE_URL` or `SI_SUPABASE_ANON_KEY` is
+* Settings: if either `SI_SUPABASE_URL` or `SI_SUPABASE_ANON_KEY` is
   set, the 0.2.x `SUPABASE_URL` / `SUPABASE_ANON_KEY` pair is ignored
   completely, so the URL and the key never come from two sources.
 

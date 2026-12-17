@@ -21,7 +21,7 @@ error.
 }
 \examples{
 \dontrun{
-# Needs a free account; works while signed out.
+# Needs a free account and its email address; works while signed out.
 send_password_reset(client(), email = "you@example.com")
 }
 }
