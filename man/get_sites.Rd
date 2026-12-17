@@ -11,11 +11,14 @@ get_sites(client, location_id, limit = 1000L)
 
 \item{location_id}{Location identifier.}
 
-\item{limit}{Maximum rows (default 1000).}
+\item{limit}{Maximum rows (default 1000, also the most a call returns).}
 }
 \value{
-A tibble of site rows.
+A tibble with one row per site, including \code{name}, \code{type},
+\code{source_id} and \code{source_confidence}. \code{source_confidence} is
+Overture's 0 to 1 confidence that the place exists (Overture places are
+kept only above 0.90); Google Places sites have none.
 }
 \description{
-Get social-infrastructure sites for a location
+A call returns at most 1,000 rows.
 }

@@ -26,7 +26,7 @@ These queries read data that already exists in the database.
 ```{r readonly}
 library(socialinfrascorer)
 
-cli = client(Sys.getenv("SUPABASE_URL"), Sys.getenv("SUPABASE_ANON_KEY"))
+cli = client()
 auth = sign_in(cli, Sys.getenv("EMAIL"), Sys.getenv("PASSWORD"))
 authed = auth$client
 

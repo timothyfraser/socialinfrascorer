@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it and the paper below."
+title: "socialinfrascorer: R client for the Social Infrastructure Scorecard"
+type: software
+version: 0.2.1
+repository-code: "https://github.com/timothyfraser/socialinfrascorer"
+url: "https://socialinfrastructure.info/#/packages"
+authors:
+  - family-names: Fraser
+    given-names: Timothy
+    orcid: "https://orcid.org/0000-0002-4509-0244"
+  - family-names: Ahmad
+    given-names: Nabira
+preferred-citation:
+  type: article
+  title: "Urban Anchors: Measuring a social infrastructure scorecard of density, diversity, and dispersion in US cities"
+  authors:
+    - family-names: Fraser
+      given-names: Timothy
+    - family-names: Chen
+      given-names: Stanley Y.
+    - family-names: Yin
+      given-names: Chenfan
+    - family-names: Zhang
+      given-names: Xuechao
+    - family-names: Aldrich
+      given-names: Daniel P.
+  journal: "Procedia Computer Science"
+  volume: 288
+  start: 170
+  end: 179
+  year: 2026
+  doi: "10.1016/j.procs.2026.08.196"

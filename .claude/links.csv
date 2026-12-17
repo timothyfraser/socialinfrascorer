@@ -1,0 +1,12 @@
+url,what
+https://socialinfrastructure.info/,Social Infrastructure Scorecard website
+https://socialinfrastructure.info/#/map,Scorecard map
+https://socialinfrastructure.info/#/packages,Package docs and guides
+https://socialinfrastructure.info/#/community,Community page (where to ask)
+https://socialinfrastructure.info/api-docs/,Open REST API explorer
+https://socialinfrastructure.info/content/7194022a-1e64-433b-894c-f992d5ca5aca,Open REST API base URL
+https://github.com/timothyfraser/socialinfrascorer,R package repository
+https://github.com/timothyfraser/socialinfrascorer/issues,R package issues
+https://github.com/timothyfraser/socialinfrascorepy,Python package repository
+https://github.com/timothyfraser/socialinfrascorepy/issues,Python package issues
+https://doi.org/10.1016/j.procs.2026.08.196,Paper to cite (DOI)

@@ -1,11 +1,21 @@
 #' Create a socialinfrascorer API client
 #'
-#' @param supabase_url Supabase project URL (e.g. \code{https://project.supabase.co}).
-#' @param anon_key Supabase anon/publishable API key.
+#' No setup is needed: with no arguments the client talks to the public Social
+#' Infrastructure Scorecard project. The URL and key can be overridden. For
+#' each, the argument wins, then the environment variable
+#' (\code{SUPABASE_URL}, \code{SUPABASE_ANON_KEY}), then the default.
+#'
+#' @param supabase_url Optional Supabase project URL (e.g. \code{https://project.supabase.co}).
+#'   Defaults to \code{SUPABASE_URL} if set, else the public scorecard project.
+#' @param anon_key Optional Supabase anon/publishable API key. Defaults to
+#'   \code{SUPABASE_ANON_KEY} if set, else the public publishable key the
+#'   website ships (row-level security guards the data).
 #' @param access_token Optional authenticated access token.
 #' @param refresh_token Optional refresh token.
 #'
 #' @return A client object used by package functions.
+#' @examples
+#' cli = client()
 #' @export
 client = si_client
 
@@ -133,11 +143,16 @@ get_scorecard = si_get_scorecard_results
 
 #' Get social-infrastructure sites for a location
 #'
+#' A call returns at most 1,000 rows.
+#'
 #' @param client A client from \code{client()} authenticated with \code{sign_in()}.
 #' @param location_id Location identifier.
-#' @param limit Maximum rows (default 1000).
+#' @param limit Maximum rows (default 1000, also the most a call returns).
 #'
-#' @return A tibble of site rows.
+#' @return A tibble with one row per site, including \code{name}, \code{type},
+#'   \code{source_id} and \code{source_confidence}. \code{source_confidence} is
+#'   Overture's 0 to 1 confidence that the place exists (Overture places are
+#'   kept only above 0.90); Google Places sites have none.
 #' @export
 get_sites = si_get_sites_by_location_id
 
@@ -198,10 +213,11 @@ get_usage = si_get_usage
 #' Get remaining fair-use allowance
 #'
 #' The Social Infrastructure Scorecard is free. To keep it fair for everyone,
-#' each account has rolling fair-use limits on new scorecard requests. On the
-#' free tier these are 200 requests per day, 30 requests per hour, 50,000
-#' square kilometers of requested area per day, 15,000 square kilometers per
-#' hour, and 3 requests running at once. The hourly and daily windows are rolling, so capacity frees up as
+#' each account has rolling fair-use limits on new scorecard requests: requests
+#' per hour and per day, requested area per hour and per day, and requests
+#' running at once. This function returns your current limits; the public API's
+#' \code{GET /meta} (\code{request_limits$fair_use}) lists the free-tier values
+#' for everyone. The hourly and daily windows are rolling, so capacity frees up as
 #' older requests age out (see \code{hour_resets_at} and \code{day_resets_at}).
 #'
 #' This calls the \code{fn_fair_use_status} database function for the

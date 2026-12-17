@@ -1,5 +1,18 @@
 bibentry(
   bibtype  = "Article",
+  title    = "Urban Anchors: Measuring a social infrastructure scorecard of density, diversity, and dispersion in US cities",
+  author   = c(person("Timothy", "Fraser"), person("Stanley Y.", "Chen"), person("Chenfan", "Yin"), person("Xuechao", "Zhang"), person("Daniel P.", "Aldrich")),
+  journal  = "Procedia Computer Science",
+  year     = "2026",
+  volume   = "288",
+  pages    = "170--179",
+  doi      = "10.1016/j.procs.2026.08.196",
+  header   = "To cite the scorecard behind socialinfrascorer, please use:"
+)
+
+
+bibentry(
+  bibtype  = "Article",
   title    = "Trust but verify: Validating new measures for mapping social infrastructure in cities",
   author   = c(person("Timothy", "Fraser"), person("Napuck", "Cherdchaiyapong"), person("Winta", "Tekle"), person("Joel", "Zayas"), person("Courtney", "Page-Tan"), person("Daniel P.", "Aldrich")),
   journal  = "Urban Climate",
@@ -7,18 +20,5 @@ bibentry(
   volume   = "46",
   pages    = "101287",
   doi      = "10.1016/j.uclim.2022.101287",
-  header   = "To cite the methodology behind socialinfrascorer, please use:"
-)
-
-
-bibentry(
-  bibtype  = "Article",
-  title    = "Urban Anchors, Climate Shocks: Measuring Social Infrastructure and their Exposure to Natural Hazards in U.S. Cities",
-  author   = c(person("Timothy", "Fraser"), person("Stanley", "Chen"), person("Chenfan", "Yin"), person("Xuechao", "Zhang"), person("Daniel P.", "Aldrich")),
-  journal  = "Cornell Systems Studio",
-  year     = "2025",
-  volume   = "",
-  pages    = "XX-XX",
-  doi      = "TBD",
-  header   = "To cite the methodology behind socialinfrascorer, please use:"
+  header   = "To cite the mapping methodology behind socialinfrascorer, please use:"
 )

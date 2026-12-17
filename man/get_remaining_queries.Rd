@@ -32,10 +32,11 @@ A limit of \code{NA} means unlimited.
 }
 \description{
 The Social Infrastructure Scorecard is free. To keep it fair for everyone,
-each account has rolling fair-use limits on new scorecard requests. On the
-free tier these are 200 requests per day, 30 requests per hour, 50,000
-square kilometers of requested area per day, 15,000 square kilometers per
-hour, and 3 requests running at once. The hourly and daily windows are rolling, so capacity frees up as
+each account has rolling fair-use limits on new scorecard requests: requests
+per hour and per day, requested area per hour and per day, and requests
+running at once. This function returns your current limits; the public API's
+\code{GET /meta} (\code{request_limits$fair_use}) lists the free-tier values
+for everyone. The hourly and daily windows are rolling, so capacity frees up as
 older requests age out (see \code{hour_resets_at} and \code{day_resets_at}).
 }
 \details{

@@ -1,3 +1,18 @@
+# socialinfrascorer 0.2.1
+
+* `client()` needs no setup. `supabase_url` and `anon_key` are optional. Each
+  uses the argument if given, else the `SUPABASE_URL` / `SUPABASE_ANON_KEY`
+  environment variable, else the public scorecard project and its publishable
+  key (the key the website ships; row-level security guards the data).
+* Added agent files: `CLAUDE.md`, `AGENTS.md`, seven skills under
+  `.claude/skills/`, and a drift test, `tests/test_agent_files.sh`.
+* The install line is now `remotes::install_github("timothyfraser/socialinfrascorer")`
+  everywhere; `DESCRIPTION` URL and BugReports point to the public repository.
+* `inst/CITATION` cites the published paper (Procedia Computer Science 288,
+  doi 10.1016/j.procs.2026.08.196); added `CITATION.cff`.
+* `get_sites()` documentation names the returned columns (`name`, `type`,
+  `source_id`, `source_confidence`) and the 1,000-row cap per call.
+
 # socialinfrascorer 0.2.0
 
 ## Breaking changes

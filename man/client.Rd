@@ -4,12 +4,20 @@
 \alias{client}
 \title{Create a socialinfrascorer API client}
 \usage{
-client(supabase_url, anon_key, access_token = NULL, refresh_token = NULL)
+client(
+  supabase_url = NULL,
+  anon_key = NULL,
+  access_token = NULL,
+  refresh_token = NULL
+)
 }
 \arguments{
-\item{supabase_url}{Supabase project URL (e.g. \code{https://project.supabase.co}).}
+\item{supabase_url}{Optional Supabase project URL (e.g. \code{https://project.supabase.co}).
+Defaults to \code{SUPABASE_URL} if set, else the public scorecard project.}
 
-\item{anon_key}{Supabase anon/publishable API key.}
+\item{anon_key}{Optional Supabase anon/publishable API key. Defaults to
+\code{SUPABASE_ANON_KEY} if set, else the public publishable key the
+website ships (row-level security guards the data).}
 
 \item{access_token}{Optional authenticated access token.}
 
@@ -19,5 +27,11 @@ client(supabase_url, anon_key, access_token = NULL, refresh_token = NULL)
 A client object used by package functions.
 }
 \description{
-Create a socialinfrascorer API client
+No setup is needed: with no arguments the client talks to the public Social
+Infrastructure Scorecard project. The URL and key can be overridden. For
+each, the argument wins, then the environment variable
+(\code{SUPABASE_URL}, \code{SUPABASE_ANON_KEY}), then the default.
+}
+\examples{
+cli = client()
 }
