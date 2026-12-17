@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it and the paper below."
 title: "socialinfrascorer: R client for the Social Infrastructure Scorecard"
 type: software
-version: 0.2.1
+version: 0.2.2
 repository-code: "https://github.com/timothyfraser/socialinfrascorer"
 url: "https://socialinfrastructure.info/#/packages"
 authors:
