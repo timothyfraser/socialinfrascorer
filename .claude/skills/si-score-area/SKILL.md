@@ -40,7 +40,7 @@ geom = list(
 result = submit_request(authed, geometry = geom, theme_ids = c(1, 3, 4))
 ```
 
-4. **Wait.** Check no faster than once every 30 seconds. Stop when the status is `success`, or report the failure text. Arguments: `?get_request_status`.
+4. **Wait.** Check no faster than once every 30 seconds. The status moves from `pending` to `processing`, then ends as `success` or `failed`. Stop on either end state; on `failed`, print the whole status row to the user and do not resubmit the same area unchanged. Arguments: `?get_request_status`.
 
 ```r
 Sys.sleep(30)
