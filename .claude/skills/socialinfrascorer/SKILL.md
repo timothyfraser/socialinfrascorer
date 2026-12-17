@@ -27,7 +27,7 @@ description: Use for any request about social infrastructure scores, sites or gr
 |---|---|
 | Install, make a client, sign up, sign in, reset a password, delete the account | [`si-get-started`](../si-get-started/SKILL.md) |
 | Find a place by name, OpenStreetMap id, location id or area id, and get its boundary | [`si-find-place`](../si-find-place/SKILL.md) |
-| Request a scorecard for a place or a drawn area, pick themes, wait until it finishes | [`si-score-area`](../si-score-area/SKILL.md) |
+| Request a scorecard for a place or a drawn area, wait until it finishes | [`si-score-area`](../si-score-area/SKILL.md) |
 | Read a finished scorecard and its sites by type | [`si-get-results`](../si-get-results/SKILL.md) |
 
 ## Rules

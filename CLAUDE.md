@@ -37,7 +37,7 @@ The package talks to Supabase Auth and PostgREST. It does not call the REST API 
 |---|---|---|
 | Install, make a client, sign up, sign in, reset a password, delete the account | `client()`, `sign_up()`, `sign_in()`, `send_password_reset()`, `delete_account()` | [`si-get-started`](.claude/skills/si-get-started/SKILL.md) |
 | Find a place and its boundary | `search_locations()`, `get_boundary_by_place_name()`, `get_boundary_by_osm_id()`, `get_boundary_by_location_id()`, `get_boundary_by_area_id()` | [`si-find-place`](.claude/skills/si-find-place/SKILL.md) |
-| Score a place or a drawn area and wait for it | `get_themes()`, `get_theme_keywords()`, `submit_request()`, `get_request_status()`, `get_requests()` | [`si-score-area`](.claude/skills/si-score-area/SKILL.md) |
+| Score a place or a drawn area and wait for it | `submit_request()`, `get_request_status()`, `get_requests()` | [`si-score-area`](.claude/skills/si-score-area/SKILL.md) |
 | Read a finished scorecard and its sites | `get_scorecard()`, `get_sites()` | [`si-get-results`](.claude/skills/si-get-results/SKILL.md) |
 | Read public data over HTTP | none; HTTP only | [`si-rest-api`](.claude/skills/si-rest-api/SKILL.md) |
 | Fix a 401 or 429, a long wait, or read remaining fair use | `get_remaining_queries()`, `get_usage()`, `get_subscription()` | [`si-troubleshoot`](.claude/skills/si-troubleshoot/SKILL.md) |
