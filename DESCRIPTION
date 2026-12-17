@@ -1,7 +1,7 @@
 Package: socialinfrascorer
 Type: Package
 Title: Supabase Client for Social Infrastructure Scorecard
-Version: 0.2.1
+Version: 0.2.2
 Authors@R: c(
     person(
       "Timothy",
@@ -25,7 +25,7 @@ Description: Client package for the Social Infrastructure Scorecard.
 URL: https://github.com/timothyfraser/socialinfrascorer
 BugReports: https://github.com/timothyfraser/socialinfrascorer/issues
 Depends: R (>= 4.1.0)
-License: MIT + file LICENSE
+License: file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

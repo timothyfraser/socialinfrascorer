@@ -1,3 +1,8 @@
+# socialinfrascorer 0.2.2
+
+* `DESCRIPTION` now gives the licence as `file LICENSE`, the Socialinfrascorer
+  Source-Available License v1.0 in `LICENSE`. It no longer says MIT.
+
 # socialinfrascorer 0.2.1
 
 * `client()` needs no setup. `supabase_url` and `anon_key` are optional. Each
