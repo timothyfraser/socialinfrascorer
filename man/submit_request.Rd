@@ -7,22 +7,19 @@
 submit_request(
   client,
   geometry,
-  n_keywords = NULL,
   name = NULL,
   display_name = NULL,
   place_name = NULL,
   country = "US",
-  state = NULL,
-  theme_ids = NULL,
-  sites_grid_sqkm = 2
+  state = NULL
 )
 }
 \arguments{
 \item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
 
-\item{geometry}{GeoJSON geometry (Polygon or MultiPolygon, CRS 4326).}
-
-\item{n_keywords}{Number of keywords (optional; derived from themes when \code{NULL}).}
+\item{geometry}{GeoJSON geometry (Polygon or MultiPolygon, CRS 4326), as a
+list or as a GeoJSON string such as the \code{geometry} column of
+\code{get_boundary_by_location_id()}.}
 
 \item{name}{Optional short identifier.}
 
@@ -33,14 +30,21 @@ submit_request(
 \item{country}{Country code (default \code{"US"}).}
 
 \item{state}{Optional state/region.}
-
-\item{theme_ids}{Integer vector or CSV string of theme IDs.}
-
-\item{sites_grid_sqkm}{Query grid cell size in sq km (default 2).}
 }
 \value{
 A list with \code{request}, \code{location_id}, and related fields.
+The call is sent once and never retried, so a server error reaches you
+as an error instead of a second request.
 }
 \description{
-Submit a scorecard request for a new area
+Sites for the new area are drawn from Overture Maps (open data) and
+scored server-side. Poll \code{get_request_status()} until it finishes.
+}
+\examples{
+\dontrun{
+# Needs a free account.
+cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+shape = get_boundary_by_location_id(cli, "000000000000018")$geometry[[1]]
+submit_request(cli, shape, name = "my-copy")
+}
 }

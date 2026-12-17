@@ -1,3 +1,92 @@
+# socialinfrascorer (development version)
+
+* Errors (B1): every HTTP failure is one `si_http_error` condition with
+  `status` and `message` fields. The message is read from `message`, then
+  `msg`, then `error_description`, then `error`, and raw JSON is never shown
+  when a message exists. When the server says when to come back
+  (`retry_at`), the message ends "Try again after <your local time>." and the
+  condition has a `retry_at` field (POSIXct).
+* Reads without an account (B2): the request layer sends your access token
+  when you are signed in and the built-in publishable key when you are not.
+  Calls that need an account (`auth = TRUE` internally) are refused before any
+  network call, with a message that says accounts are free and names
+  `sign_up()` and `sign_in()`.
+* Renewed sign-ins (B6): the session (access token, refresh token, expiry,
+  email) now lives in an environment inside the client, so a token renewed
+  during a call is seen by your copy of the client. When a token has under 60
+  seconds left, the next request renews it through the refresh token; if that
+  fails you get an `si_http_error` asking you to call `sign_in()` again.
+  `client$access_token` and `client$refresh_token` still read the live values.
+* Time limits and retries (B7): each request times out after 60 seconds.
+  Reads retry at most twice, after `getOption("socialinfrascorer.retry_pause", 1)`
+  seconds, on a connection failure or HTTP 502, 503 or 504. Nothing else is
+  retried: not a 429, not a time-out, not sign-in, sign-up, renewal or
+  `submit_request()`.
+* Accounts (B8): `sign_up()` sends the display name in a top-level `data`
+  field and reads the token at the top level of the reply; when the reply has
+  no token it returns without error and says "Check your email to confirm
+  your account, then call sign_in()." `send_password_reset()` gains an `email`
+  argument and works signed out; with no `email` it uses the signed-in user's
+  email, and signed out it errors, naming `email`.
+* Settings (B10): if either `SI_SUPABASE_URL` or `SI_SUPABASE_ANON_KEY` is
+  set, the 0.2.x `SUPABASE_URL` / `SUPABASE_ANON_KEY` pair is ignored
+  completely, so the URL and the key never come from two sources.
+
+* Settings: for the URL and the key, the argument wins; then the
+  `SI_SUPABASE_URL` and `SI_SUPABASE_ANON_KEY` environment variables; then the
+  0.2.x names `SUPABASE_URL` and `SUPABASE_ANON_KEY`, but only when both are
+  set (many people have those set for other projects, and pairing one
+  project's URL with another's key fails confusingly); then the built-in
+  public project and its publishable key. `client()` still needs no setup.
+* Every request now goes through one internal HTTP choke point. Desktop R uses
+  httr2 (still in Imports, so a normal install works), and inside webR the
+  package switches to a browser backend that sends a synchronous
+  `XMLHttpRequest` through `webr::eval_js()`. Choose one explicitly with
+  `options(socialinfrascorer.backend = "httr2")` or `"webr"`.
+* HTTP errors now report Supabase's own message (for example "Invalid login
+  credentials") as an `si_http_error` condition, instead of httr2's generic
+  "HTTP 400 Bad Request".
+* Sites come from Overture Maps (open data); the documentation no longer
+  describes keyword search.
+* The authentication error now tells you to call `sign_in()` (it named a
+  function that does not exist).
+* `get_themes()` and `get_theme_keywords()` are no longer exported. They remain
+  available as `socialinfrascorer:::get_themes()` and
+  `socialinfrascorer:::get_theme_keywords()`.
+* `get_sites()` now pages: it reads `GET /rest/v1/sites` 1,000 rows at a time
+  (ordered by `id`, with a 0.1 s pause between pages) until it has every site
+  or `limit` rows, and `limit` now defaults to `Inf`. It no longer calls
+  `fn_get_sites_by_location_id`, so the old 1,000-row cap is gone.
+* `get_sites()` returns `longitude` and `latitude` columns (from each site's
+  point) and no `geometry` column. The boundary functions
+  (`get_boundary_by_location_id()`, `get_boundary_by_area_id()`,
+  `get_boundary_by_place_name()`) return `geometry` as a GeoJSON string
+  instead of hex WKB, which `submit_request(geometry = )` accepts as is.
+  `get_scorecard()` is unchanged on the wire (it returns no shape).
+* `search_locations()` and `get_boundary_by_place_name()` now find the usual
+  names of four official places stored under another name: Los Angeles
+  (stored as "La"), New York (also "New York City"), Oklahoma City and
+  Berkeley. They are matched by id, listed first with their real name, and
+  official places (ids not starting `USR`) come before areas people added.
+* Removed `get_boundary_by_osm_id()` (use `get_boundary_by_location_id()` or
+  `get_boundary_by_place_name()`) and the `osm_id` argument of
+  `get_scorecard()` (pass `location_id`, now required).
+* Removed `get_subscription()`; fair-use limits and usage are in
+  `get_remaining_queries()` and `get_usage()`.
+* `submit_request()` no longer takes `theme_ids`, `n_keywords` or
+  `sites_grid_sqkm` (passing one is an error) and no longer sends theme IDs;
+  the server chooses the defaults. Sites come from Overture Maps, so there is
+  nothing to configure. It is never retried, so a 503 is sent once and
+  reported.
+* Reads that need no account (`search_locations()`, the three
+  `get_boundary_by_*()` functions, `get_scorecard()`, `get_sites()`) no
+  longer check for a sign-in; `submit_request()`, `get_request_status()`,
+  `get_requests()`, `get_usage()` and `get_remaining_queries()` still do.
+  The reads are retried up to twice on a connection failure or a 502, 503 or
+  504.
+* Tests use a fake HTTP backend (`options(socialinfrascorer.backend = )`) and
+  never reach the network.
+
 # socialinfrascorer 0.2.2
 
 * `DESCRIPTION` now gives the licence as `file LICENSE`, the Socialinfrascorer
@@ -42,4 +131,5 @@
 
 # socialinfrascorer 0.1.0
 
-* Initial release.
+* Initial release: Supabase Auth and PostgREST client (sign-up/sign-in,
+  polygon lookup, request submission, scorecard and sites, account and usage).

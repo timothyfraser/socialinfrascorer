@@ -16,100 +16,88 @@ knitr::opts_chunk$set(
 ```
 
 This article documents every user-facing function in **socialinfrascorer**,
-grouped by capability area. All functions communicate through Supabase Auth
-and PostgREST. No private API URL is required.
+grouped by capability area. The package exports 16 functions. Reading needs no
+account; scoring a new area needs a free account.
 
-## Environment requirements
+## Connection
 
 | Variable | Required | Purpose |
 |----------|----------|---------|
-| `SUPABASE_URL` | No | Overrides the default Supabase project URL |
-| `SUPABASE_ANON_KEY` | No | Overrides the default public publishable key |
+| `SI_SUPABASE_URL` | No | Overrides the default Supabase project URL |
+| `SI_SUPABASE_ANON_KEY` | No | Overrides the default public publishable key |
+| `SUPABASE_URL` + `SUPABASE_ANON_KEY` | No | 0.2.x names; used only when both are set |
 
-No setup is needed: the variables only override the defaults.
+No setup is needed: the variables only override the defaults. The argument
+wins, then the `SI_` variables, then the 0.2.x pair, then the default.
 
-**Credentials and safety:** The `SUPABASE_URL` is public. Use only the anon
-(publishable) key client-side; never expose a service-role or secret key.
+For testing or self-hosting, set `SI_SUPABASE_URL` and `SI_SUPABASE_ANON_KEY`,
+or pass `supabase_url` and `anon_key` directly.
 
 ## Client setup
 
-```{r}
+```{r, eval = FALSE}
 library(socialinfrascorer)
 
 cli = client()
 ```
 
-`client()` returns a lightweight list that stores connection parameters and
-(after sign-in) session tokens.
+`client()` returns a lightweight object that holds the public address and key
+and, after sign-in, your session. Reads send your token when you are signed
+in, and the public key otherwise.
 
-## Authentication
+## Polygon lookup (no account needed)
 
-```{r}
-sign_up(client, email, password, name = NULL)
-sign_in(client, email, password)
-send_password_reset(client)
-delete_account(client)
-```
-
-- `sign_up()` registers a new user; an authenticated client is returned
-  in `$client` when the session is created immediately.
-- `sign_in()` authenticates and returns `$client` (with tokens),
-  `$session`, and the raw `$data`.
-- `send_password_reset()` requires a signed-in session and triggers
-  a reset email for the authenticated user.
-- `delete_account()` calls a server-side RPC that deletes the
-  authenticated user.
-
-## Themes and keywords
-
-```{r}
-get_themes(client)
-get_theme_keywords(client, theme_ids = NULL)
-```
-
-- `get_themes()` lists all available social-infrastructure themes.
-- `get_theme_keywords()` returns keywords for selected theme IDs
-  (or all themes when `NULL`).
-
-## Polygon lookup
-
-```{r}
+```{r, eval = FALSE}
 search_locations(client, query, country = NULL, state = NULL, limit = 5)
-get_boundary_by_osm_id(client, osm_id)
 get_boundary_by_location_id(client, location_id)
 get_boundary_by_area_id(client, area_id)
 get_boundary_by_place_name(client, query, country = NULL, state = NULL)
 ```
 
-Lookup functions return boundary geometry. `search_locations()` returns
-candidate rows for fuzzy matching; `get_boundary_by_place_name()` resolves
-to a single boundary.
+Lookup functions return boundary geometry as a GeoJSON string, which
+`submit_request()` accepts. `search_locations()` returns candidate rows for
+fuzzy matching (`search_locations(cli, "Ithaca")` finds `"000000000000018"`
+first); `get_boundary_by_place_name()` resolves to a single boundary.
 
-## Scorecard and sites
+## Scorecard and sites (no account needed)
 
-```{r}
-get_scorecard(client, osm_id = NULL, location_id = NULL, limit = 100, offset = 0)
-get_sites(client, location_id, limit = 1000)
+```{r, eval = FALSE}
+get_scorecard(client, location_id, limit = 100, offset = 0)
+get_sites(client, location_id, limit = Inf)
 ```
 
 - `get_scorecard()` returns density, diversity, dispersion, and composite
-  scores. Filter by either `osm_id` or `location_id`.
-- `get_sites()` returns a random sample of social-infrastructure sites
-  within the given location (capped at `limit`).
+  scores for a `location_id`.
+- `get_sites()` returns every site of the place (paged internally), with
+  `longitude` and `latitude` columns. Sites come from Overture Maps (open
+  data). Pass `limit` to take a sample.
 
-## Request workflow
+## Authentication
 
-```{r}
+```{r, eval = FALSE}
+sign_up(client, email, password, name = NULL)
+sign_in(client, email, password)
+send_password_reset(client, email = NULL)
+delete_account(client)
+```
+
+- Accounts are free. `sign_up()` registers a user once and sends a
+  confirmation email.
+- `sign_in()` authenticates and returns `$client` (signed in), `$session`,
+  and the raw `$data`.
+- `send_password_reset()` works signed out when you pass `email`.
+- `delete_account()` deletes the signed-in account. It cannot be undone.
+
+## Request workflow (free account)
+
+```{r, eval = FALSE}
 submit_request(
-  client, area,
-  keyword_count   = NULL,
-  request_name    = NULL,
-  label           = NULL,
-  place           = NULL,
-  country         = "US",
-  state           = NULL,
-  theme_ids       = NULL,
-  query_grid_sqkm = 2
+  client, geometry,
+  name         = NULL,
+  display_name = NULL,
+  place_name   = NULL,
+  country      = "US",
+  state        = NULL
 )
 
 get_request_status(client, request_id)
@@ -118,26 +106,27 @@ get_requests(client, limit = 100, offset = 0)
 
 ### Parameters for `submit_request()`
 
-- **`area`** — GeoJSON geometry list or JSON string (Polygon / MultiPolygon,
-  CRS 4326).
-- **`theme_ids`** — integer vector or CSV string (e.g. `c(1,3,4)` or
-  `"1,3,4"`). Selects keyword groups for site ingestion.
-- **`query_grid_sqkm`** — cell size for the ephemeral query grid used
-  during Google Places ingestion (default 2 sq km).
+- **`geometry`** — GeoJSON geometry list or JSON string (Polygon /
+  MultiPolygon, CRS 4326), such as the `geometry` column of
+  `get_boundary_by_location_id()`.
 
-## Account and usage
+Sites for the new area come from Overture Maps (open data). The call is sent
+once and never retried.
 
-```{r}
-get_subscription(client)
+## Fair use (free account)
+
+```{r, eval = FALSE}
 get_usage(client, start_date = NULL, end_date = NULL)
 get_remaining_queries(client)
 ```
 
-- `get_subscription()` returns the user's profile including tier.
 - `get_usage()` summarises request and query counts in a date range.
-- `get_remaining_queries()` returns the authenticated user's fair-use
-  allowance as one row: limits, current usage, `remaining_today`,
-  `remaining_this_hour`, and when the hourly and daily windows reset. Free
-  tier limits are 200 requests per day, 30 per hour, 50,000 sq km per day,
-  15,000 sq km per hour, and 3 running at once; a limit of `NA` means
+- `get_remaining_queries()` returns the signed-in user's fair-use allowance as
+  one row: limits, current usage, `remaining_today`, `remaining_this_hour`,
+  and when the hourly and daily windows reset. A limit of `NA` means
   unlimited.
+
+## Errors
+
+Failures are R conditions of class `si_http_error`, carrying the server's
+message and status. Over a fair-use limit the message says when to try again.

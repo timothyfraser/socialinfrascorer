@@ -7,13 +7,21 @@
 get_boundary_by_area_id(client, area_id)
 }
 \arguments{
-\item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
+\item{client}{A client from \code{client()}.}
 
 \item{area_id}{UUID area identifier.}
 }
 \value{
-A tibble with boundary geometry.
+A tibble with the same columns as
+\code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
 }
 \description{
-Get boundary by area ID
+No sign-in needed.
+}
+\examples{
+\donttest{
+cli = client()
+area = search_locations(cli, "Ithaca")$area_id[[1]]
+get_boundary_by_area_id(cli, area)
+}
 }

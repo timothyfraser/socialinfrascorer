@@ -14,8 +14,15 @@ get_requests(client, limit = 100L, offset = 0L)
 \item{offset}{Pagination offset.}
 }
 \value{
-A tibble of request rows.
+A tibble of request rows, newest first.
 }
 \description{
 Get request history for the current user
+}
+\examples{
+\dontrun{
+# Needs a free account.
+cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+get_requests(cli, limit = 10)
+}
 }

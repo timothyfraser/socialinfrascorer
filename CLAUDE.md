@@ -14,8 +14,9 @@ Go down this list and stop at the first line that fits.
 
 1. You only want to look at a scored place: use the website map, <https://socialinfrastructure.info/#/map>. No install.
 2. You want published scores, cities or sites in code, with no account: use the open REST API. No package, no key. Skill: [`si-rest-api`](.claude/skills/si-rest-api/SKILL.md). Explorer: <https://socialinfrastructure.info/api-docs/>.
-3. You want to score a new area, or need account features: use this package.
-4. Something failed: skill [`si-troubleshoot`](.claude/skills/si-troubleshoot/SKILL.md).
+3. You want to read places, boundaries, scorecards or sites in R: use this package. No account needed.
+4. You want to score a new area: use this package with a free account.
+5. Something failed: skill [`si-troubleshoot`](.claude/skills/si-troubleshoot/SKILL.md).
 
 The package talks to Supabase Auth and PostgREST. It does not call the REST API above; that is a separate, read-only path.
 
@@ -35,18 +36,18 @@ The package talks to Supabase Auth and PostgREST. It does not call the REST API 
 
 | You want to | You call | Skill |
 |---|---|---|
-| Install, make a client, sign up, sign in, reset a password, delete the account | `client()`, `sign_up()`, `sign_in()`, `send_password_reset()`, `delete_account()` | [`si-get-started`](.claude/skills/si-get-started/SKILL.md) |
-| Find a place and its boundary | `search_locations()`, `get_boundary_by_place_name()`, `get_boundary_by_osm_id()`, `get_boundary_by_location_id()`, `get_boundary_by_area_id()` | [`si-find-place`](.claude/skills/si-find-place/SKILL.md) |
-| Score a place or a drawn area and wait for it | `get_themes()`, `get_theme_keywords()`, `submit_request()`, `get_request_status()`, `get_requests()` | [`si-score-area`](.claude/skills/si-score-area/SKILL.md) |
+| Install, make a client, sign up, sign in, reset a password, delete the account (cannot be undone) | `client()`, `sign_up()`, `sign_in()`, `send_password_reset()`, `delete_account()` | [`si-get-started`](.claude/skills/si-get-started/SKILL.md) |
+| Find a place and its boundary | `search_locations()`, `get_boundary_by_place_name()`, `get_boundary_by_location_id()`, `get_boundary_by_area_id()` | [`si-find-place`](.claude/skills/si-find-place/SKILL.md) |
+| Score a place or a drawn area and wait for it | `submit_request()`, `get_request_status()`, `get_requests()` | [`si-score-area`](.claude/skills/si-score-area/SKILL.md) |
 | Read a finished scorecard and its sites | `get_scorecard()`, `get_sites()` | [`si-get-results`](.claude/skills/si-get-results/SKILL.md) |
 | Read public data over HTTP | none; HTTP only | [`si-rest-api`](.claude/skills/si-rest-api/SKILL.md) |
-| Fix a 401 or 429, a long wait, or read remaining fair use | `get_remaining_queries()`, `get_usage()`, `get_subscription()` | [`si-troubleshoot`](.claude/skills/si-troubleshoot/SKILL.md) |
+| Fix a 401 or 429, a long wait, or read remaining fair use | `get_remaining_queries()`, `get_usage()` | [`si-troubleshoot`](.claude/skills/si-troubleshoot/SKILL.md) |
 
 ## Rules
 
 1. Never invent a function, argument, route or limit. If the help page or the live API does not say it, say you do not know.
 2. Limits (drawn-area size, requests per hour or day, requests at once, queue length) are never typed from memory. Read them from the live `GET /meta` at the time you answer, under `request_limits`.
-3. Make one `client()`, then `sign_in()` before any call that needs an account. `sign_in()` returns a list; its `client` element is the signed-in client.
+3. Make one `client()`. Reads need no account. Use `sign_in()` only before a call that needs one (`submit_request()`, `get_request_status()`, `get_requests()`, `get_usage()`, `get_remaining_queries()`, `delete_account()`). `sign_in()` returns a list; its `client` element is the signed-in client.
 4. After `submit_request()`, wait at least 30 seconds between `get_request_status()` calls. Use `Sys.sleep(30)`.
 5. On an HTTP 429, wait the `Retry-After` seconds, then retry once. Do not loop.
 6. Never put a password, key or token in code or in a file. Read them from environment variables.

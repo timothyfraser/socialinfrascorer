@@ -44,3 +44,10 @@ This calls the \code{fn_fair_use_status} database function for the
 signed-in user. Where the server reports a limit of \code{-1} (unlimited),
 the limit and the matching \code{remaining_*} column are \code{NA}.
 }
+\examples{
+\dontrun{
+# Needs a free account.
+cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+get_remaining_queries(cli)
+}
+}

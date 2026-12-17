@@ -29,7 +29,9 @@ library(socialinfrascorer)
 cli = client()
 ```
 
-3. **Create an account once**, with `sign_up()`. Read the password from an environment variable, never type it into code. Arguments: `?sign_up`.
+   Reading (`search_locations()`, boundaries, `get_scorecard()`, `get_sites()`) needs no account: try it now, e.g. `search_locations(cli, "Ithaca")`. Accounts are free and only needed to score a new area.
+
+3. **Create an account once**, with `sign_up()`; it sends a confirmation email. Read the password from an environment variable, never type it into code. Arguments: `?sign_up`.
 
 ```r
 sign_up(cli, "you@example.com", Sys.getenv("SI_PASSWORD"), name = "Your Name")
@@ -42,10 +44,10 @@ auth = sign_in(cli, "you@example.com", Sys.getenv("SI_PASSWORD"))
 authed = auth$client
 ```
 
-5. **Reset a password** with `send_password_reset()`, using a signed-in client. Arguments: `?send_password_reset`.
+5. **Reset a password** with `send_password_reset()`; it works signed out when you pass the email. Arguments: `?send_password_reset`.
 
 ```r
-send_password_reset(authed)
+send_password_reset(cli, "you@example.com")
 ```
 
 6. **Delete the account** only when the user asks for it in so many words. It cannot be undone. Arguments: `?delete_account`.

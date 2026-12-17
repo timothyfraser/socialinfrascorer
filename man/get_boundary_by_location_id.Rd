@@ -7,13 +7,23 @@
 get_boundary_by_location_id(client, location_id)
 }
 \arguments{
-\item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
+\item{client}{A client from \code{client()}.}
 
 \item{location_id}{Location identifier.}
 }
 \value{
-A tibble with boundary geometry.
+A tibble with one row per boundary and columns \code{location_id},
+\code{area_type}, \code{area_id}, \code{bounds_id}, \code{name},
+\code{display_name} and \code{geometry}. \code{geometry}
+is the boundary as a GeoJSON string (a Polygon or MultiPolygon, CRS
+4326); \code{submit_request()} accepts it as is. No rows when the id is
+unknown.
 }
 \description{
-Get boundary by location ID
+No sign-in needed.
+}
+\examples{
+\donttest{
+get_boundary_by_location_id(client(), "000000000000018")
+}
 }

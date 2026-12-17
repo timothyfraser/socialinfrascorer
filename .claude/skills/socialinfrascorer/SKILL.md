@@ -18,7 +18,7 @@ description: Use for any request about social infrastructure scores, sites or gr
 
 1. The user only wants to look at a scored place: send them to the map. No code.
 2. The user wants published scores, cities or sites in code and has no account: open [`si-rest-api`](../si-rest-api/SKILL.md).
-3. The user wants to score a new area, or needs account features: use the package. Pick the skill from the table.
+3. The user wants to read places, boundaries, scorecards or sites in R: use the package; reads need no account. Scoring a new area needs a free account. Pick the skill from the table.
 4. Anything returned an error or a wait looks wrong: open [`si-troubleshoot`](../si-troubleshoot/SKILL.md).
 
 ## Package: need to skill
@@ -26,8 +26,8 @@ description: Use for any request about social infrastructure scores, sites or gr
 | The user needs to | Open |
 |---|---|
 | Install, make a client, sign up, sign in, reset a password, delete the account | [`si-get-started`](../si-get-started/SKILL.md) |
-| Find a place by name, OpenStreetMap id, location id or area id, and get its boundary | [`si-find-place`](../si-find-place/SKILL.md) |
-| Request a scorecard for a place or a drawn area, pick themes, wait until it finishes | [`si-score-area`](../si-score-area/SKILL.md) |
+| Find a place by name, location id or area id, and get its boundary | [`si-find-place`](../si-find-place/SKILL.md) |
+| Request a scorecard for a place or a drawn area, wait until it finishes | [`si-score-area`](../si-score-area/SKILL.md) |
 | Read a finished scorecard and its sites by type | [`si-get-results`](../si-get-results/SKILL.md) |
 
 ## Rules

@@ -16,7 +16,8 @@ description: Use when a call returns 401 or 429, a request waits too long, or a 
 
 ## Diagnose in this order
 
-1. **401.** The sign-in is wrong or has expired. Sign in again with [`si-get-started`](../si-get-started/SKILL.md) and use the `client` element of the result. Do not guess the password.
+0. **Errors are R conditions** of class `si_http_error`, carrying the server's message and status. Over a fair-use limit the message says when to try again.
+1. **401.** The sign-in is wrong or has expired. Reads need no account, so a 401 on a read means a bad token: make a fresh `client()`. Sign in again with [`si-get-started`](../si-get-started/SKILL.md) and use the `client` element of the result. Do not guess the password.
 2. **429.** You are over a limit. Wait the `Retry-After` seconds from the response, then retry once. If it fails again, stop and report it.
 3. **See what is left.** Fair use is free and rolling by the hour and the day. Arguments: `?get_remaining_queries`.
 
@@ -24,11 +25,10 @@ description: Use when a call returns 401 or 429, a request waits too long, or a 
 get_remaining_queries(authed)
 ```
 
-4. **See what was used and the account profile.** Arguments: `?get_usage`, `?get_subscription`.
+4. **See what was used.** Arguments: `?get_usage`.
 
 ```r
 get_usage(authed, start_date = "2026-01-01")
-get_subscription(authed)
 ```
 
 5. **State a limit only from the live `GET /meta`.** Read `request_limits`, including `request_limits.fair_use`. A value of -1 means unlimited. Never type a number from memory. Route help: [`si-rest-api`](../si-rest-api/SKILL.md).

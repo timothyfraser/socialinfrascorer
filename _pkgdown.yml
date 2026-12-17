@@ -1,4 +1,4 @@
-url: https://timothyfraser.github.io/scorecard/socialinfrascorer/
+url: https://socialinfrastructure.info/r/
 destination: ../docs/socialinfrascorer
 
 template:
@@ -21,9 +21,9 @@ deploy:
 home:
   title: "socialinfrascorer: Social Infrastructure Scorecard for R"
   description: >
-    R client for the Social Infrastructure Scorecard. Authenticate,
-    look up neighborhoods, submit scoring requests, and retrieve results
-    through Supabase.
+    R client for the Social Infrastructure Scorecard. Look up places,
+    boundaries, scorecards and sites with no account; sign in with a free
+    account to submit scoring requests.
   sidebar:
     structure:
       - links
@@ -39,23 +39,23 @@ home:
           <br>
           [Paper](https://doi.org/10.1016/j.uclim.2022.101287)
           <br>
-          [Browse source code](https://github.com/timothyfraser/scorecard/tree/main/socialinfrascorer)
+          [Browse source code](https://github.com/timothyfraser/socialinfrascorer)
           <br>
-          [Report a bug](https://github.com/timothyfraser/scorecard/issues)
+          [Report a bug](https://github.com/timothyfraser/socialinfrascorer/issues)
           <br>
           [Python Package](https://github.com/timothyfraser/socialinfrascorepy)
       license:
         title: LICENSE
         text: |
-          [Source-Available License](https://github.com/timothyfraser/scorecard/blob/main/socialinfrascorer/LICENSE)
+          [Source-Available License](https://github.com/timothyfraser/socialinfrascorer/blob/main/LICENSE)
       community:
         title: COMMUNITY
         text: |
-          [Ask a question](https://github.com/timothyfraser/scorecard/discussions)
+          [Ask a question](https://github.com/timothyfraser/socialinfrascorer/issues)
       citation:
         title: CITATION
         text: |
-          [Cite Package](https://github.com/timothyfraser/scorecard/blob/main/socialinfrascorer/CITATION)
+          [Cite Package](https://github.com/timothyfraser/socialinfrascorer/blob/main/inst/CITATION)
       dev:
         title: DEVELOPERS
         text: |
@@ -97,7 +97,7 @@ navbar:
           href: articles/workflows.html
     github:
       icon: fa-github
-      href: https://github.com/timothyfraser/scorecard/tree/main
+      href: https://github.com/timothyfraser/socialinfrascorer
       aria-label: GitHub
 
 reference:
@@ -118,16 +118,9 @@ reference:
     desc: Search and retrieve neighborhood boundaries.
     contents:
       - search_locations
-      - get_boundary_by_osm_id
       - get_boundary_by_location_id
       - get_boundary_by_area_id
       - get_boundary_by_place_name
-
-  - title: Themes and Keywords
-    desc: Browse available social-infrastructure themes and keywords.
-    contents:
-      - get_themes
-      - get_theme_keywords
 
   - title: Scorecard and Sites
     desc: Retrieve scorecard results and social-infrastructure sites.
@@ -143,9 +136,8 @@ reference:
       - get_requests
 
   - title: Account and Usage
-    desc: Account tier, usage history, and remaining fair-use allowance.
+    desc: Usage history and remaining fair-use allowance.
     contents:
-      - get_subscription
       - get_usage
       - get_remaining_queries
 

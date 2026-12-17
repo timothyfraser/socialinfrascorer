@@ -4,14 +4,24 @@
 \alias{send_password_reset}
 \title{Request a password reset email}
 \usage{
-send_password_reset(client)
+send_password_reset(client, email = NULL)
 }
 \arguments{
-\item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
+\item{client}{A client from \code{client()}.}
+
+\item{email}{Optional email address to send the reset link to.}
 }
 \value{
 Parsed response payload from Supabase auth.
 }
 \description{
-Request a password reset email
+Pass an \code{email} to use it while signed out. With no \code{email}, the
+signed-in user's own email is used; signed out with no \code{email} is an
+error.
+}
+\examples{
+\dontrun{
+# Needs a free account; works while signed out.
+send_password_reset(client(), email = "you@example.com")
+}
 }

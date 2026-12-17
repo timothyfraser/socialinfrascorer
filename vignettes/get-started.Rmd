@@ -23,8 +23,8 @@ this package gives you programmatic access to the same data: view social
 infrastructure sites (parks, community spaces, places of worship, and more),
 request scorecards for new areas, and download results for analysis.
 
-No setup is needed. The environment variables `SUPABASE_URL` and
-`SUPABASE_ANON_KEY` only override the defaults.
+No setup is needed. The environment variables `SI_SUPABASE_URL` and
+`SI_SUPABASE_ANON_KEY` only override the defaults.
 
 ## Installation
 
@@ -38,90 +38,68 @@ The `client()` function builds a lightweight configuration object that every
 other function in the package requires. With no arguments it connects to the
 public scorecard project.
 
-```{r client}
+```{r client, eval = FALSE}
 library(socialinfrascorer)
 
 cli = client()
 ```
 
-## Step 2 — Authenticate
+## Step 2 — Read a place (no account needed)
 
-Most operations require an authenticated session. Use `sign_up()` once to
-register, then `sign_in()` for subsequent sessions.
+Search for a place, then read its scorecard, sites and boundary. Ithaca is
+`location_id` `"000000000000018"`.
 
-```{r auth}
+```{r read, eval = FALSE}
+search_locations(cli, "Ithaca")
+
+scores = get_scorecard(cli, "000000000000018")
+sites  = get_sites(cli, "000000000000018")   # every site, with longitude and latitude
+poly   = get_boundary_by_location_id(cli, "000000000000018")
+```
+
+You can also look a boundary up by area ID
+(`get_boundary_by_area_id()`) or by place name
+(`get_boundary_by_place_name(cli, "Ithaca", state = "NY")`). The boundary's
+`geometry` column is a GeoJSON string.
+
+## Step 3 — Sign in (for scoring requests)
+
+Scoring a new area needs a free account. Use `sign_up()` once (it sends a
+confirmation email), then `sign_in()` for each session. If you forget your
+password, `send_password_reset(cli, "you@example.com")` works while signed out.
+
+```{r auth, eval = FALSE}
 # First time only
-result = sign_up(cli, "you@example.com", "strong-password", name = "Your Name")
+sign_up(cli, "you@example.com", "strong-password", name = "Your Name")
 
-# Subsequent sessions
-auth = sign_in(cli, "you@example.com", "strong-password")
-authed = auth$client
+# Every session
+authed = sign_in(cli, "you@example.com", "strong-password")$client
 ```
 
-The returned `authed` client carries your session tokens and is passed to all
-downstream functions.
+The returned `authed` client carries your session and is passed to the
+account functions. `delete_account(authed)` removes your account for good and
+cannot be undone.
 
-## Step 3 — Look up a neighborhood
+## Step 4 — Submit a scorecard request
 
-You can find neighborhoods by OpenStreetMap ID, internal location ID, area ID,
-or free-text place name.
+Pass a GeoJSON polygon, here the boundary from Step 2. The server validates
+the geometry, checks your fair-use limits, and starts asynchronous processing.
+Sites inside the polygon come from Overture Maps (open data).
 
-```{r polygon}
-# By OSM ID
-poly = get_boundary_by_osm_id(authed, osm_id = 5128581)
-
-# By place name search
-candidates = search_locations(authed, query = "Ithaca", state = "NY")
-boundary = get_boundary_by_place_name(authed, query = "Ithaca", state = "NY")
-```
-
-Example output (sample):
-
-```text
-# A tibble: 1 x 8
-  location_id osm_id  place_name county   state country area_km2 geom_type
-        84217 5128581 Ithaca     Tompkins NY    US       15.41   Polygon
-```
-
-## Step 4 — Browse themes and keywords
-
-Social infrastructure is organised into themes (e.g. community spaces, parks,
-places of worship). Browse what is available before submitting a request.
-
-```{r themes}
-themes = get_themes(authed)
-keywords = get_theme_keywords(authed, theme_ids = c(1, 3, 4))
-```
-
-## Step 5 — Submit a scorecard request
-
-Supply a GeoJSON polygon and, optionally, theme selections. The server
-validates geometry, checks your fair-use limits, and starts asynchronous processing.
-
-```{r submit}
-geom = list(
-  type = "Polygon",
-  coordinates = list(list(
-    c(-122.32, 47.60), c(-122.30, 47.60),
-    c(-122.30, 47.62), c(-122.32, 47.62),
-    c(-122.32, 47.60)
-  ))
-)
-
+```{r submit, eval = FALSE}
 result = submit_request(
-  client    = authed,
-  geometry  = geom,
-  theme_ids = c(1, 3, 4),
-  sites_grid_sqkm = 2
+  client   = authed,
+  geometry = poly$geometry[[1]],
+  name     = "my-copy"
 )
 ```
 
-## Step 6 — Poll for completion and retrieve results
+## Step 5 — Poll for completion and retrieve results
 
 Processing takes a few minutes. Poll the request status and retrieve the
 scorecard when ready.
 
-```{r results}
+```{r results, eval = FALSE}
 Sys.sleep(30)
 status = get_request_status(authed, result$request$id)
 
@@ -131,14 +109,19 @@ if (status$status[1] == "success") {
 }
 ```
 
-## Step 7 — Check your account
+## Step 6 — Check your fair-use allowance
 
-```{r account}
-get_subscription(authed)
-get_usage(authed, start_date = "2025-01-01")
+Fair-use limits apply to scoring requests. These calls report what is left.
+
+```{r account, eval = FALSE}
 get_remaining_queries(authed)
+get_usage(authed, start_date = "2026-12-01")
 get_requests(authed)
 ```
+
+Errors are R conditions of class `si_http_error`, carrying the server's
+message and status. Over a fair-use limit, the message says when to try
+again.
 
 ## Next steps
 

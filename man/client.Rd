@@ -5,32 +5,53 @@
 \title{Create a socialinfrascorer API client}
 \usage{
 client(
-  supabase_url = NULL,
-  anon_key = NULL,
+  supabase_url = si_default_url(),
+  anon_key = si_default_key(),
   access_token = NULL,
   refresh_token = NULL
 )
 }
 \arguments{
-\item{supabase_url}{Optional Supabase project URL (e.g. \code{https://project.supabase.co}).
-Defaults to \code{SUPABASE_URL} if set, else the public scorecard project.}
+\item{supabase_url}{Supabase project URL (e.g. \code{https://project.supabase.co}).
+Defaults to the scorecard's public project, or to the environment
+variables above when they are set.}
 
-\item{anon_key}{Optional Supabase anon/publishable API key. Defaults to
-\code{SUPABASE_ANON_KEY} if set, else the public publishable key the
-website ships (row-level security guards the data).}
+\item{anon_key}{Supabase anon/publishable API key. Defaults to the
+scorecard's public key, or to the environment variables above when they
+are set. Never pass a service-role or secret key.}
 
 \item{access_token}{Optional authenticated access token.}
 
-\item{refresh_token}{Optional refresh token.}
+\item{refresh_token}{Optional refresh token. With it the client can renew
+the access token itself.}
 }
 \value{
 A client object used by package functions.
 }
 \description{
-No setup is needed: with no arguments the client talks to the public Social
-Infrastructure Scorecard project. The URL and key can be overridden. For
-each, the argument wins, then the environment variable
-(\code{SUPABASE_URL}, \code{SUPABASE_ANON_KEY}), then the default.
+Call \code{client()} with no arguments: it connects to the Social
+Infrastructure Scorecard's public Supabase project. The URL and the
+publishable (anon) key are public by design and built in, so you do not set
+any environment variables. Reading needs no account; you need a free
+account and \code{sign_in()} only to score a new area.
+}
+\details{
+For testing or self-hosting you can point the package elsewhere. For the
+URL and the key, the argument wins; then the environment variables
+\code{SI_SUPABASE_URL} and \code{SI_SUPABASE_ANON_KEY}; then the 0.2.x
+names \code{SUPABASE_URL} and \code{SUPABASE_ANON_KEY}, but only when both
+are set (many people have those set for other projects); then the built-in
+public project. If either \code{SI_SUPABASE_*} variable is set, the
+0.2.x pair is ignored completely, so the URL and key never come from two
+different sources.
+
+Reading data (locations, boundaries, scorecards, sites) needs no account.
+Reads send your token when you are signed in, and the public key otherwise.
+Signing in keeps your session inside the client: a sign-in that is about to
+expire is renewed automatically, and your copy of the client sees the new
+token. Failed requests raise an R condition of class \code{si_http_error}
+that carries the server's message and status; over a fair-use limit the
+message says when to try again.
 }
 \examples{
 cli = client()

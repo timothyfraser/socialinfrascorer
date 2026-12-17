@@ -19,3 +19,10 @@ A tibble with usage metrics.
 \description{
 Get usage summary for a date range
 }
+\examples{
+\dontrun{
+# Needs a free account.
+cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+get_usage(cli, start_date = "2026-12-01")
+}
+}

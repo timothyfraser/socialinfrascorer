@@ -166,7 +166,7 @@ mark, .search-highlight {
 }
 
 .template-citation-authors .section.level2 > ul.list-unstyled > li:nth-child(1) > p::before {
-  background-image: url("https://raw.githubusercontent.com/timothyfraser/scorecard/main/socialinfrascorer/pkgdown/headshot_tim.JPG");
+  background-image: url("https://raw.githubusercontent.com/timothyfraser/socialinfrascorer/main/pkgdown/headshot_tim.JPG");
 }
 
 .template-citation-authors .section.level2 > ul.list-unstyled > li:nth-child(2) > p::before {

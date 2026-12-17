@@ -16,8 +16,18 @@ sign_up(client, email, password, name = NULL)
 \item{name}{Optional display name stored in user metadata.}
 }
 \value{
-A list with \code{client}, \code{session}, \code{user}, and raw \code{data}.
+A list with \code{client} (signed in when no email confirmation is
+needed), \code{session} (\code{NULL} when confirmation is needed),
+\code{user}, and raw \code{data}.
 }
 \description{
-Sign up a new user
+Accounts are free. If the project asks you to confirm your email, the call
+returns without error and says "Check your email to confirm your account,
+then call sign_in()."; confirm, then call \code{sign_in()}.
+}
+\examples{
+\dontrun{
+# Creates a free account (a confirmation email is sent).
+res = sign_up(client(), "you@example.com", "a-long-password", name = "You")
+}
 }

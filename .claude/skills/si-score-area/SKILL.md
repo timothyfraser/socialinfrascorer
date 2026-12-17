@@ -1,11 +1,11 @@
 ---
 name: si-score-area
-description: Use to request a scorecard for a place or a drawn area, pick themes, and wait until it finishes.
+description: Use to request a scorecard for a place or a drawn area, and wait until it finishes.
 ---
 
 # si-score-area: request a scorecard and wait
 
-**Use it when** the user wants a new place or a drawn area scored, wants to choose themes, or wants to check on a request.
+**Use it when** the user wants a new place or a drawn area scored, or wants to check on a request.
 **Not for** reading a finished scorecard ([`si-get-results`](../si-get-results/SKILL.md)) or a 429 ([`si-troubleshoot`](../si-troubleshoot/SKILL.md)).
 
 ## The web block
@@ -20,14 +20,7 @@ description: Use to request a scorecard for a place or a drawn area, pick themes
 All calls need a signed-in client, `authed`, from [`si-get-started`](../si-get-started/SKILL.md): `authed = sign_in(client(), email, password)$client`.
 
 1. **Read the limits first.** Largest and smallest drawn area, vertex cap, and fair use are in the live `GET /meta` under `request_limits`. Fetch them when you answer; never type them from memory. See [`si-rest-api`](../si-rest-api/SKILL.md) for how to call it.
-2. **Pick themes.** List them, then read the keywords of the ones you want. Arguments: `?get_themes`, `?get_theme_keywords`.
-
-```r
-themes = get_themes(authed)
-keywords = get_theme_keywords(authed, theme_ids = c(1, 3, 4))
-```
-
-3. **Submit.** `geometry` is a GeoJSON Polygon or MultiPolygon in CRS 4326. Arguments: `?submit_request`.
+2. **Submit.** `geometry` is a GeoJSON Polygon or MultiPolygon in CRS 4326. Arguments: `?submit_request`.
 
 ```r
 geom = list(
@@ -37,10 +30,10 @@ geom = list(
     c(-122.32, 47.62), c(-122.32, 47.60)
   ))
 )
-result = submit_request(authed, geometry = geom, theme_ids = c(1, 3, 4))
+result = submit_request(authed, geometry = geom)
 ```
 
-4. **Wait.** Check no faster than once every 30 seconds. The status moves from `pending` to `processing`, then ends as `success` or `failed`. Stop on either end state; on `failed`, print the whole status row to the user and do not resubmit the same area unchanged. Arguments: `?get_request_status`.
+3. **Wait.** Check no faster than once every 30 seconds. The status moves from `pending` to `processing`, then ends as `success` or `failed`. Stop on either end state; on `failed`, print the whole status row to the user and do not resubmit the same area unchanged. Arguments: `?get_request_status`.
 
 ```r
 Sys.sleep(30)
@@ -48,7 +41,7 @@ status = get_request_status(authed, result$request$id)
 status$status[1]
 ```
 
-5. **List past requests** to find one again. Arguments: `?get_requests`.
+4. **List past requests** to find one again. Arguments: `?get_requests`.
 
 ```r
 mine = get_requests(authed)
