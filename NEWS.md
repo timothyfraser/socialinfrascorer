@@ -8,8 +8,12 @@
   License v1.0.
 * Errors: one `si_http_error` condition with the server's own message and
   status. Over a fair-use limit, it says when to try again.
-* All sites: `get_sites()` pages through every site of a place; `limit` now
-  defaults to `Inf`.
+* Sites match the grade: `get_sites()` now reads the open REST API in one
+  request (no account, no credentials sent) and returns each real-world site
+  once, the same sites the grade counts. Columns are `place_id`, `name`,
+  `type`, `sources`, `longitude` and `latitude`; `id`, `location_id`,
+  `source_id` and `source_confidence` are gone. `limit` defaults to `Inf`.
+  `client()` gains `api_url`, and `SI_API_URL` overrides its default.
 * Usable shapes: `get_sites()` returns `longitude` and `latitude`; the
   boundary functions return `geometry` as a GeoJSON string that
   `submit_request()` accepts as is.

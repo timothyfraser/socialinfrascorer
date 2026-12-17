@@ -14,24 +14,22 @@ test_that("sign_in posts credentials to the token endpoint and keeps the token",
   expect_equal(auth$client$access_token, "jwt")
 })
 
-test_that("get_sites reads the sites table with the user's token", {
+test_that("get_sites reads the open REST API without the user's token", {
   fake = fake_backend(body = paste0(
     '{"type":"FeatureCollection","features":[{"type":"Feature",',
     '"geometry":{"type":"Point","coordinates":[-122.5,37.5]},',
-    '"properties":{"id":1,"source":"overture"}}]}'
+    '"properties":{"place_id":"p1","name":"A","type":"Park","source":"overture","sources":"overture"}}],',
+    '"metadata":{},"n_features":1}'
   ))
   withr::local_options(socialinfrascorer.backend = fake$fn)
 
   sites = get_sites(fake_client("jwt"), " loc-1 ", limit = 5000)
 
   req = fake$calls()[[1]]
-  expect_equal(
-    req$url,
-    "https://example.supabase.co/rest/v1/sites?location_id=eq.loc-1&order=id&limit=1000&offset=0"
-  )
-  expect_equal(unname(req$headers[["Authorization"]]), "Bearer jwt")
+  expect_equal(req$url, "https://api.example.test/base/locations/loc-1/sites/geojson")
+  expect_false("Authorization" %in% names(req$headers))
   expect_s3_class(sites, "tbl_df")
-  expect_equal(sites$source, "overture")
+  expect_equal(sites$sources, "overture")
   expect_equal(sites$longitude, -122.5)
   expect_equal(sites$latitude, 37.5)
 })

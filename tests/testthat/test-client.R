@@ -6,6 +6,7 @@ local_clean_env = function(..., .env = parent.frame()) {
     SI_SUPABASE_ANON_KEY = NA,
     SUPABASE_URL = NA,
     SUPABASE_ANON_KEY = NA,
+    SI_API_URL = NA,
     .local_envir = .env
   )
   withr::local_envvar(..., .local_envir = .env)
@@ -77,6 +78,21 @@ test_that("B10: if either SI_SUPABASE_* variable is set, the legacy pair is igno
   cl = client()
   expect_equal(cl$supabase_url, public_url)
   expect_equal(cl$anon_key, "si-key")
+})
+
+test_that("api_url defaults to the open API, SI_API_URL overrides, slashes are trimmed", {
+  local_clean_env()
+  expect_equal(
+    client()$api_url,
+    "https://socialinfrastructure.info/content/7194022a-1e64-433b-894c-f992d5ca5aca"
+  )
+  expect_equal(client(api_url = "https://a.example.com//")$api_url, "https://a.example.com")
+  expect_error(client(api_url = ""), "api_url")
+
+  local_clean_env(SI_API_URL = "https://env.example.com/x/")
+  expect_equal(client()$api_url, "https://env.example.com/x")
+  # A signed-in copy keeps the same API address.
+  expect_equal(si_with_session(client())$api_url, "https://env.example.com/x")
 })
 
 test_that("the session lives in an environment and access_token reads it live", {

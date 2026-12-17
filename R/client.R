@@ -4,6 +4,8 @@
 # Released versions carry this key, so never rotate it without a release first.
 si_public_url = "https://annuvayiqynyksnzkpoy.supabase.co"
 si_public_key = "sb_publishable_SS0DtvFh990Zcj-6q7t4nw_VRdCF_Vb"
+# The open, read-only REST API (no key). Also public by design.
+si_public_api_url = "https://socialinfrastructure.info/content/7194022a-1e64-433b-894c-f992d5ca5aca"
 
 # Read an environment variable; NULL when unset or blank.
 #' @keywords internal
@@ -49,6 +51,14 @@ si_default_url = function() {
   si_public_url
 }
 
+# The open REST API (used by get_sites only). SI_API_URL, when set, overrides
+# the default; the 0.2.x legacy names do not apply to it.
+#' @keywords internal
+#' @noRd
+si_default_api_url = function() {
+  si_env("SI_API_URL") %||% si_public_api_url
+}
+
 #' @keywords internal
 #' @noRd
 si_default_key = function() {
@@ -68,6 +78,7 @@ si_default_key = function() {
 #'   scorecard's public key.
 #' @param access_token Optional authenticated access token.
 #' @param refresh_token Optional refresh token.
+#' @param api_url Base URL of the open REST API (used by `get_sites()`).
 #'
 #' @return A client object used by package functions.
 #' @keywords internal
@@ -75,10 +86,15 @@ si_default_key = function() {
 si_client = function(supabase_url = si_default_url(),
                      anon_key = si_default_key(),
                      access_token = NULL,
-                     refresh_token = NULL) {
+                     refresh_token = NULL,
+                     api_url = si_default_api_url()) {
   # 0.2.x code may pass NULL explicitly; treat it as "use the default".
   if (is.null(supabase_url)) supabase_url = si_default_url()
   if (is.null(anon_key)) anon_key = si_default_key()
+  if (is.null(api_url)) api_url = si_default_api_url()
+  if (!is.character(api_url) || length(api_url) != 1 || is.na(api_url) || nchar(trimws(api_url)) == 0) {
+    stop("`api_url` must be a non-empty string.")
+  }
   if (!is.character(supabase_url) || length(supabase_url) != 1 || nchar(trimws(supabase_url)) == 0) {
     stop("`supabase_url` must be a non-empty string.")
   }
@@ -95,6 +111,7 @@ si_client = function(supabase_url = si_default_url(),
   obj = list(
     supabase_url = sub("/+$", "", trimws(supabase_url)),
     anon_key = trimws(anon_key),
+    api_url = sub("/+$", "", trimws(api_url)),
     session = session
   )
 
@@ -172,7 +189,8 @@ si_with_session = function(client, access_token = NULL, refresh_token = NULL) {
     supabase_url = client$supabase_url,
     anon_key = client$anon_key,
     access_token = access_token,
-    refresh_token = refresh_token
+    refresh_token = refresh_token,
+    api_url = client$api_url
   )
 }
 

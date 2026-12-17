@@ -8,7 +8,8 @@ client(
   supabase_url = si_default_url(),
   anon_key = si_default_key(),
   access_token = NULL,
-  refresh_token = NULL
+  refresh_token = NULL,
+  api_url = si_default_api_url()
 )
 }
 \arguments{
@@ -24,6 +25,10 @@ are set. Never pass a service-role or secret key.}
 
 \item{refresh_token}{Optional refresh token. With it the client can renew
 the access token itself.}
+
+\item{api_url}{Base URL of the open REST API that \code{get_sites()} reads.
+Defaults to the scorecard's public API, or to the environment variable
+\code{SI_API_URL} when it is set. A trailing slash is dropped.}
 }
 \value{
 A client object used by package functions.
@@ -47,6 +52,8 @@ different sources.
 
 Reading data (locations, boundaries, scorecards, sites) needs no account.
 Reads send your token when you are signed in, and the public key otherwise.
+The one exception is \code{get_sites()}, which reads the open REST API at
+\code{api_url} and sends no credentials at all.
 Signing in keeps your session inside the client: a sign-in that is about to
 expire is renewed automatically, and your copy of the client sees the new
 token. Failed requests raise an R condition of class \code{si_http_error}

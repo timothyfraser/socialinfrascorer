@@ -7,7 +7,7 @@ below; reads need no account, scoring requests need a free account.
 
 - `search_locations()`: search a place by name.
 - `get_boundary_by_location_id()`, `get_boundary_by_area_id()`, `get_boundary_by_place_name()`: a boundary as a GeoJSON string.
-- `get_sites()`: every social infrastructure site of a place (paged internally), with longitude and latitude columns. Sites come from Overture Maps (open data).
+- `get_sites()`: the social infrastructure sites of a place, the same ones the grade counts, read from the open REST API in one request (no account). Columns: `place_id`, `name`, `type`, `sources`, `longitude`, `latitude`.
 - `get_scorecard()`: scorecard results for a location_id.
 
 ### User request workflow (free account)

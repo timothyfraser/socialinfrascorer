@@ -41,7 +41,8 @@ fake_client = function(access_token = NULL, refresh_token = NULL, expires_at = N
     supabase_url = "https://example.supabase.co/",
     anon_key = "anon-key",
     access_token = access_token,
-    refresh_token = refresh_token
+    refresh_token = refresh_token,
+    api_url = "https://api.example.test/base/"
   )
   if (!is.null(expires_at)) {
     assign("expires_at", expires_at, envir = cl$session)

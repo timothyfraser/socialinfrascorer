@@ -1,40 +1,102 @@
-# B2 to B5 and B9: reads work signed out, sites are paged, shapes come back as
-# GeoJSON, aliases are matched by id. HTTP is faked; nothing hits the network.
+# B2 to B5, B9 and B11: reads work signed out, sites come from the open API in
+# one call, shapes come back as GeoJSON, aliases are matched by id. HTTP is
+# faked; nothing hits the network.
 
-# ---- B3: paging --------------------------------------------------------------
+# ---- B11: sites from the open REST API -----------------------------------------
 
-test_that("get_sites reads 2,500 sites in exactly 3 pages", {
-  withr::local_options(socialinfrascorer.page_pause = 0)
+test_that("get_sites makes one GET to the open API and returns every row in order", {
   fake = reads_sites_backend(2500)
   withr::local_options(socialinfrascorer.backend = fake$fn)
 
   sites = get_sites(fake_client(), "L1")
 
   calls = fake$calls()
-  expect_length(calls, 3)
-  expect_equal(vapply(calls, function(r) reads_param(r, "offset"), ""), c("0", "1000", "2000"))
-  expect_equal(vapply(calls, function(r) reads_param(r, "limit"), ""), rep("1000", 3))
-  expect_equal(reads_path(calls[[1]]), "/rest/v1/sites")
+  expect_length(calls, 1)
   expect_equal(calls[[1]]$method, "GET")
-  expect_equal(reads_param(calls[[1]], "location_id"), "eq.L1")
-  expect_equal(reads_param(calls[[1]], "order"), "id")
+  expect_equal(calls[[1]]$url, "https://api.example.test/base/locations/L1/sites/geojson")
   expect_equal(nrow(sites), 2500L)
-  expect_equal(anyDuplicated(sites$id), 0L)
-  expect_equal(sites$id, 1:2500)
+  expect_equal(sites$place_id, paste0("p", 1:2500))
 })
 
-test_that("get_sites stops at limit", {
-  withr::local_options(socialinfrascorer.page_pause = 0)
-  fake = reads_sites_backend(2500)
+test_that("get_sites stops at limit and keeps the first rows", {
+  fake = reads_sites_backend(50)
   withr::local_options(socialinfrascorer.backend = fake$fn)
 
-  sites = get_sites(fake_client(), "L1", limit = 1500)
+  sites = get_sites(fake_client(), "L1", limit = 7)
+  expect_length(fake$calls(), 1)
+  expect_equal(sites$place_id, paste0("p", 1:7))
 
-  calls = fake$calls()
-  expect_length(calls, 2)
-  expect_equal(reads_param(calls[[2]], "limit"), "500")
-  expect_equal(reads_param(calls[[2]], "offset"), "1000")
-  expect_equal(nrow(sites), 1500L)
+  expect_equal(nrow(get_sites(fake_client(), "L1", limit = 500)), 50L)
+})
+
+test_that("get_sites URL-encodes the location id and trims it", {
+  fake = reads_sites_backend(1)
+  withr::local_options(socialinfrascorer.backend = fake$fn)
+
+  get_sites(fake_client(), " a b/c ")
+  expect_equal(fake$calls()[[1]]$url, "https://api.example.test/base/locations/a%20b%2Fc/sites/geojson")
+})
+
+test_that("get_sites uses the default api_url, and SI_API_URL overrides it", {
+  fake = reads_sites_backend(1)
+  withr::local_options(socialinfrascorer.backend = fake$fn)
+
+  withr::local_envvar(SI_API_URL = NA)
+  get_sites(client(), "000000000000018")
+  expect_equal(
+    fake$calls()[[1]]$url,
+    "https://socialinfrastructure.info/content/7194022a-1e64-433b-894c-f992d5ca5aca/locations/000000000000018/sites/geojson"
+  )
+
+  withr::local_envvar(SI_API_URL = "https://self-hosted.example.com/api/")
+  cli = client()
+  expect_equal(cli$api_url, "https://self-hosted.example.com/api")
+  get_sites(cli, "L1")
+  expect_equal(fake$calls()[[2]]$url, "https://self-hosted.example.com/api/locations/L1/sites/geojson")
+
+  # An empty variable falls back to the default; the argument beats the variable.
+  withr::local_envvar(SI_API_URL = "")
+  expect_match(client()$api_url, "^https://socialinfrastructure\\.info/content/")
+  withr::local_envvar(SI_API_URL = "https://env.example.com")
+  expect_equal(client(api_url = "https://arg.example.com/")$api_url, "https://arg.example.com")
+})
+
+test_that("get_sites sends no Authorization or apikey header, even when signed in", {
+  fake = reads_sites_backend(2)
+  withr::local_options(socialinfrascorer.backend = fake$fn)
+
+  get_sites(fake_client("jwt"), "L1")
+  get_sites(fake_client(), "L1")
+
+  for (req in fake$calls()) {
+    names_lower = tolower(names(req$headers))
+    expect_false("authorization" %in% names_lower)
+    expect_false("apikey" %in% names_lower)
+  }
+})
+
+test_that("get_sites retries a 503 twice and then reports the error", {
+  withr::local_options(socialinfrascorer.retry_pause = 0)
+  fake = reads_backend(function(req, k) reads_reply('{"error":"Service unavailable"}', status = 503L))
+  withr::local_options(socialinfrascorer.backend = fake$fn)
+
+  err = expect_error(get_sites(fake_client(), "L1"), class = "si_http_error")
+  expect_equal(err$status, 503L)
+  expect_length(fake$calls(), 3)
+})
+
+test_that("get_sites raises si_http_error with the server's message on 404 and 400", {
+  fake = reads_backend(function(req, k) reads_reply('{"error":"Location not found"}', status = 404L))
+  withr::local_options(socialinfrascorer.backend = fake$fn)
+
+  err = expect_error(get_sites(fake_client(), "nope"), "Location not found", class = "si_http_error")
+  expect_equal(err$status, 404L)
+  expect_length(fake$calls(), 1)
+
+  fake400 = reads_backend(function(req, k) reads_reply('{"error":"Bad location id"}', status = 400L))
+  withr::local_options(socialinfrascorer.backend = fake400$fn)
+  err400 = expect_error(get_sites(fake_client(), "!"), "Bad location id", class = "si_http_error")
+  expect_equal(err400$status, 400L)
 })
 
 test_that("get_sites validates its arguments before any call", {
@@ -47,28 +109,58 @@ test_that("get_sites validates its arguments before any call", {
 
 # ---- B4: GeoJSON -------------------------------------------------------------
 
-test_that("get_sites asks for GeoJSON and returns longitude and latitude, no geometry", {
-  withr::local_options(socialinfrascorer.page_pause = 0)
+test_that("get_sites returns exactly six columns, in order, with their types", {
   fake = reads_sites_backend(3)
   withr::local_options(socialinfrascorer.backend = fake$fn)
 
   sites = get_sites(fake_client(), "L1")
 
-  expect_equal(unname(fake$calls()[[1]]$headers[["Accept"]]), "application/geo+json")
   expect_s3_class(sites, "tbl_df")
-  expect_true(all(c("longitude", "latitude", "id", "name") %in% names(sites)))
-  expect_false("geometry" %in% names(sites))
+  expect_equal(names(sites), c("place_id", "name", "type", "sources", "longitude", "latitude"))
+  expect_equal(
+    vapply(sites, function(col) class(col)[[1]], ""),
+    c(place_id = "character", name = "character", type = "character",
+      sources = "character", longitude = "numeric", latitude = "numeric")
+  )
+  expect_equal(sites$name, paste0("site ", 1:3))
+  expect_equal(sites$sources, c("overture", "google_places+overture", "google_places"))
+  expect_equal(sites$type, c("Place of Worship", "Park", "Place of Worship"))
   expect_equal(sites$longitude, -122 + (1:3) / 1e5)
   expect_equal(sites$latitude, rep(37.5, 3))
 })
 
-test_that("zero features give a zero-row tibble with the expected columns", {
-  fake = reads_backend(function(req, k) reads_reply(list(type = "FeatureCollection", features = list())))
+test_that("a missing or non-Point geometry gives NA coordinates, not an error", {
+  body = list(
+    type = "FeatureCollection",
+    features = list(
+      list(type = "Feature", geometry = NULL, properties = list(place_id = "a", name = "A", type = "Park", sources = "overture")),
+      list(type = "Feature", geometry = list(type = "Polygon", coordinates = list()), properties = list(place_id = "b", name = "B", type = "Park", sources = "overture")),
+      list(type = "Feature", geometry = list(type = "Point", coordinates = list(-76.5, 42.4)), properties = list(place_id = "c", name = NULL, type = "Park", sources = "overture"))
+    )
+  )
+  fake = reads_backend(function(req, k) reads_reply(body))
+  withr::local_options(socialinfrascorer.backend = fake$fn)
+
+  sites = get_sites(fake_client(), "L1")
+
+  expect_equal(sites$place_id, c("a", "b", "c"))
+  expect_equal(sites$longitude, c(NA, NA, -76.5))
+  expect_equal(sites$latitude, c(NA, NA, 42.4))
+  expect_true(is.na(sites$name[[3]]))
+})
+
+test_that("zero features give a zero-row tibble with the six columns and types", {
+  fake = reads_backend(function(req, k) reads_reply(list(type = "FeatureCollection", features = list(), n_features = 0)))
   withr::local_options(socialinfrascorer.backend = fake$fn)
 
   sites = get_sites(fake_client(), "L1")
   expect_equal(nrow(sites), 0L)
-  expect_true(all(c("longitude", "latitude") %in% names(sites)))
+  expect_equal(names(sites), c("place_id", "name", "type", "sources", "longitude", "latitude"))
+  expect_equal(
+    vapply(sites, function(col) class(col)[[1]], ""),
+    c(place_id = "character", name = "character", type = "character",
+      sources = "character", longitude = "numeric", latitude = "numeric")
+  )
 
   bounds = get_boundary_by_location_id(fake_client(), "nope")
   expect_equal(nrow(bounds), 0L)
@@ -217,7 +309,7 @@ test_that("the alias table matches the live facts", {
 
 test_that("reads make their call with no sign-in", {
   fake = reads_backend(function(req, k) {
-    if (grepl("/rest/v1/sites", req$url, fixed = TRUE)) {
+    if (grepl("/sites/geojson", req$url, fixed = TRUE)) {
       return(reads_reply(reads_site_features(1:2)))
     }
     if (grepl("fn_bounds", req$url, fixed = TRUE)) {
@@ -225,7 +317,7 @@ test_that("reads make their call with no sign-in", {
     }
     reads_reply("[]")
   })
-  withr::local_options(socialinfrascorer.backend = fake$fn, socialinfrascorer.page_pause = 0)
+  withr::local_options(socialinfrascorer.backend = fake$fn)
   cli = fake_client()
   uuid = "11111111-1111-4111-8111-111111111111"
 

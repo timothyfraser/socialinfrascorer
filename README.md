@@ -146,9 +146,10 @@ variables below only override the defaults (the argument wins, then the
 | `SI_SUPABASE_URL` | No | Overrides the default Supabase project URL |
 | `SI_SUPABASE_ANON_KEY` | No | Overrides the default public publishable key |
 | `SUPABASE_URL` + `SUPABASE_ANON_KEY` | No | 0.2.x names; used only when both are set |
+| `SI_API_URL` | No | Overrides the open REST API address that `get_sites()` reads |
 
-Sites for new requests come from [Overture Maps](https://overturemaps.org/) (open data). Some places already on
-the scorecard also include sites from Google Places.
+`get_sites()` reads the open REST API and returns each real-world site once, the same sites the grade counts.
+Sites for new requests come from [Overture Maps](https://overturemaps.org/) (open data).
 
 ---
 

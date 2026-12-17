@@ -11,7 +11,8 @@
 #   performs it with a synchronous XMLHttpRequest through `webr::eval_js()`.
 #   webR runs R in a Web Worker, where synchronous XHR is allowed, and
 #   Supabase answers CORS for any origin, so the browser does not use
-#   httr2/libcurl.
+#   httr2/libcurl. The open REST API (`get_sites()`) is served from the same
+#   origin as the website, so it needs no CORS either.
 # * a function set in `options(socialinfrascorer.backend = )` is used as is
 #   (tests inject a fake backend this way).
 #
@@ -63,6 +64,34 @@ si_perform = function(client,
     query = query,
     auth = auth,
     headers = headers
+  )
+  resp = si_send(req, retry = retry)
+  si_parse_body(status = resp$status, body_text = resp$body, simplify = simplify)
+}
+
+#' GET an absolute URL with no credentials (the open REST API)
+#'
+#' Same backend, 60 s timeout, retry and error handling as `si_perform()`, but
+#' no `apikey` or `Authorization` header, even when the client is signed in: the
+#' API is public, and a user token must not leave the Supabase project.
+#'
+#' @param url Absolute URL, without a query string.
+#' @param query Optional named list of query parameters.
+#' @param retry `TRUE` for reads (see `si_send()`).
+#' @param simplify `TRUE` for jsonlite's simplified result, `FALSE` for a plain
+#'   nested list (needed for GeoJSON).
+#' @keywords internal
+#' @noRd
+si_perform_public = function(url, query = NULL, retry = TRUE, simplify = FALSE) {
+  query_string = si_format_query(query)
+  if (nzchar(query_string)) {
+    url = paste0(url, "?", query_string)
+  }
+  req = list(
+    method = "GET",
+    url = url,
+    headers = c(Accept = "application/json"),
+    body = NULL
   )
   resp = si_send(req, retry = retry)
   si_parse_body(status = resp$status, body_text = resp$body, simplify = simplify)

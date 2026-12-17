@@ -25,7 +25,7 @@ scores = get_scorecard(cli, location_id = "000000000000018")
 print(scores)
 ```
 
-2. **Get the sites.** One row per site, with `name`, `type`, `source_id`, `source_confidence`, `longitude` and `latitude`. It returns every site of the place (paged internally); pass `limit` for a sample. Arguments: `?get_sites`.
+2. **Get the sites.** One row per real-world site, the same sites the grade counts, with `place_id`, `name`, `type`, `sources`, `longitude` and `latitude`. It returns every site of the place in one request; pass `limit` for a sample. Arguments: `?get_sites`.
 
 ```r
 sites = get_sites(cli, location_id = "000000000000018")
@@ -38,10 +38,10 @@ head(sites)
 table(sites$type)
 ```
 
-4. **Say what `source_confidence` means** if it matters. Sites come from Overture Maps; it is Overture's 0 to 1 confidence that the place exists.
+4. **Say what `sources` means** if it matters. It is `google_places`, `overture` or `google_places+overture`: the provider of the site, or both when the two are the same place (listed once).
 
 5. **Cite** the scorecard when the user publishes: `citation("socialinfrascorer")`.
 
 ## Do not
 
-Pass a small `limit` and then treat the table as complete; invent a grade or column; fill an empty `source_confidence` with a number.
+Pass a small `limit` and then treat the table as complete; invent a grade or column; fill an empty `sources` or coordinate.
