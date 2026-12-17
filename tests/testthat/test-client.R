@@ -61,6 +61,35 @@ test_that("SI_SUPABASE_* wins over the legacy SUPABASE_* pair", {
   expect_equal(cl$anon_key, "si-key")
 })
 
+test_that("B10: if either SI_SUPABASE_* variable is set, the legacy pair is ignored completely", {
+  public_url = "https://annuvayiqynyksnzkpoy.supabase.co"
+  public_key = "sb_publishable_SS0DtvFh990Zcj-6q7t4nw_VRdCF_Vb"
+  legacy = list(SUPABASE_URL = "https://legacy.example.com", SUPABASE_ANON_KEY = "legacy-key")
+
+  # Only the URL is set: the key is the built-in one, never the legacy key.
+  do.call(local_clean_env, c(list(SI_SUPABASE_URL = "https://si.example.com"), legacy))
+  cl = client()
+  expect_equal(cl$supabase_url, "https://si.example.com")
+  expect_equal(cl$anon_key, public_key)
+
+  # Only the key is set: the URL is the built-in one, never the legacy URL.
+  do.call(local_clean_env, c(list(SI_SUPABASE_ANON_KEY = "si-key"), legacy))
+  cl = client()
+  expect_equal(cl$supabase_url, public_url)
+  expect_equal(cl$anon_key, "si-key")
+})
+
+test_that("the session lives in an environment and access_token reads it live", {
+  local_clean_env()
+  cl = client(access_token = "t", refresh_token = "r")
+  expect_true(is.environment(cl$session))
+  expect_equal(cl$access_token, "t")
+  expect_equal(si_access_token(cl), "t")
+  assign("access_token", "t2", envir = cl$session)
+  expect_equal(cl$access_token, "t2")
+  expect_null(si_access_token(client()))
+})
+
 test_that("one legacy variable alone is ignored", {
   local_clean_env(SUPABASE_URL = "https://other-project.example.com")
   cl = client()

@@ -4,21 +4,32 @@
 \alias{get_sites}
 \title{Get social-infrastructure sites for a location}
 \usage{
-get_sites(client, location_id, limit = 1000L)
+get_sites(client, location_id, limit = Inf)
 }
 \arguments{
-\item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
+\item{client}{A client from \code{client()}.}
 
 \item{location_id}{Location identifier.}
 
-\item{limit}{Maximum rows (default 1000, also the most a call returns).}
+\item{limit}{Maximum rows (default \code{Inf}, every site).}
 }
 \value{
 A tibble with one row per site, including \code{name}, \code{type},
-\code{source_id} and \code{source_confidence}. \code{source_confidence} is
-Overture's 0 to 1 confidence that the place exists (Overture places are
-kept only above 0.90); Google Places sites have none.
+\code{source_id} and \code{source_confidence}, plus \code{longitude} and
+\code{latitude} (WGS 84) taken from the site's point. There is no
+\code{geometry} column. \code{source_confidence} is Overture's 0 to 1
+confidence that the place exists (Overture places are kept only above
+0.90); Google Places sites have none. Zero rows when the location has
+no sites.
 }
 \description{
-A call returns at most 1,000 rows.
+No sign-in needed. Sites are read in pages of 1,000 (ordered by \code{id})
+until every site is in hand or \code{limit} is reached, with a short pause
+between pages. A large city has over 10,000 sites, so pass \code{limit} to
+take just a sample.
+}
+\examples{
+\donttest{
+get_sites(client(), "000000000000003", limit = 50)
+}
 }

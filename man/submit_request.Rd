@@ -11,15 +11,15 @@ submit_request(
   display_name = NULL,
   place_name = NULL,
   country = "US",
-  state = NULL,
-  theme_ids = NULL,
-  ...
+  state = NULL
 )
 }
 \arguments{
 \item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
 
-\item{geometry}{GeoJSON geometry (Polygon or MultiPolygon, CRS 4326).}
+\item{geometry}{GeoJSON geometry (Polygon or MultiPolygon, CRS 4326), as a
+list or as a GeoJSON string such as the \code{geometry} column of
+\code{get_boundary_by_location_id()}.}
 
 \item{name}{Optional short identifier.}
 
@@ -30,18 +30,20 @@ submit_request(
 \item{country}{Country code (default \code{"US"}).}
 
 \item{state}{Optional state/region.}
-
-\item{theme_ids}{Optional integer vector or CSV string of theme IDs;
-\code{NULL} uses the server default.}
-
-\item{...}{Retired arguments from the keyword-search era
-(\code{sites_grid_sqkm}, \code{n_keywords}) are accepted and ignored
-with a warning.}
 }
 \value{
 A list with \code{request}, \code{location_id}, and related fields.
+The call is sent once and never retried, so a server error reaches you
+as an error instead of a second request.
 }
 \description{
 Sites for the new area are drawn from Overture Maps (open data) and
 scored server-side. Poll \code{get_request_status()} until it finishes.
+}
+\examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+shape = get_boundary_by_location_id(cli, "000000000000003")$geometry[[1]]
+submit_request(cli, shape, name = "my-copy")
+\dontshow{\}) # examplesIf}
 }

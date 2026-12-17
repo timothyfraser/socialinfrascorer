@@ -12,8 +12,15 @@ get_request_status(client, request_id)
 \item{request_id}{Request UUID.}
 }
 \value{
-A tibble with one row.
+A tibble with one row (empty when the request is not yours or does
+not exist), including \code{id} and \code{status}.
 }
 \description{
 Get status of a submitted request
+}
+\examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+get_request_status(cli, "00000000-0000-4000-8000-000000000000")
+\dontshow{\}) # examplesIf}
 }

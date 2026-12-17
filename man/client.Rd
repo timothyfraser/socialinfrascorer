@@ -22,7 +22,8 @@ are set. Never pass a service-role or secret key.}
 
 \item{access_token}{Optional authenticated access token.}
 
-\item{refresh_token}{Optional refresh token.}
+\item{refresh_token}{Optional refresh token. With it the client can renew
+the access token itself.}
 }
 \value{
 A client object used by package functions.
@@ -40,7 +41,14 @@ URL and the key, the argument wins; then the environment variables
 \code{SI_SUPABASE_URL} and \code{SI_SUPABASE_ANON_KEY}; then the 0.2.x
 names \code{SUPABASE_URL} and \code{SUPABASE_ANON_KEY}, but only when both
 are set (many people have those set for other projects); then the built-in
-public project.
+public project. If either \code{SI_SUPABASE_*} variable is set, the
+0.2.x pair is ignored completely, so the URL and key never come from two
+different sources.
+
+Reading data (locations, boundaries, scorecards, sites) needs no account.
+Signing in keeps your session inside the client: a sign-in that is about to
+expire is renewed automatically, and your copy of the client sees the new
+token.
 }
 \examples{
 cli = client()

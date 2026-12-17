@@ -4,28 +4,25 @@
 \alias{get_scorecard}
 \title{Get scorecard results for a location}
 \usage{
-get_scorecard(
-  client,
-  osm_id = NULL,
-  location_id = NULL,
-  limit = 100L,
-  offset = 0L
-)
+get_scorecard(client, location_id, limit = 100L, offset = 0L)
 }
 \arguments{
-\item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
+\item{client}{A client from \code{client()}.}
 
-\item{osm_id}{Optional OSM ID.}
+\item{location_id}{Location identifier (a required, single string).}
 
-\item{location_id}{Optional location ID.}
-
-\item{limit}{Maximum rows (default 100).}
+\item{limit}{Maximum rows (default 100, at most 100).}
 
 \item{offset}{Pagination offset.}
 }
 \value{
-A tibble of scorecard results.
+A tibble of scorecard results, one row per result.
 }
 \description{
-Get scorecard results for a location
+No sign-in needed.
+}
+\examples{
+\donttest{
+get_scorecard(client(), "000000000000020", limit = 5)
+}
 }

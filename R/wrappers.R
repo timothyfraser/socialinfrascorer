@@ -11,7 +11,14 @@
 #' \code{SI_SUPABASE_URL} and \code{SI_SUPABASE_ANON_KEY}; then the 0.2.x
 #' names \code{SUPABASE_URL} and \code{SUPABASE_ANON_KEY}, but only when both
 #' are set (many people have those set for other projects); then the built-in
-#' public project.
+#' public project. If either \code{SI_SUPABASE_*} variable is set, the
+#' 0.2.x pair is ignored completely, so the URL and key never come from two
+#' different sources.
+#'
+#' Reading data (locations, boundaries, scorecards, sites) needs no account.
+#' Signing in keeps your session inside the client: a sign-in that is about to
+#' expire is renewed automatically, and your copy of the client sees the new
+#' token.
 #'
 #' @param supabase_url Supabase project URL (e.g. \code{https://project.supabase.co}).
 #'   Defaults to the scorecard's public project, or to the environment
@@ -20,7 +27,8 @@
 #'   scorecard's public key, or to the environment variables above when they
 #'   are set. Never pass a service-role or secret key.
 #' @param access_token Optional authenticated access token.
-#' @param refresh_token Optional refresh token.
+#' @param refresh_token Optional refresh token. With it the client can renew
+#'   the access token itself.
 #'
 #' @return A client object used by package functions.
 #' @examples
@@ -30,12 +38,20 @@ client = si_client
 
 #' Sign up a new user
 #'
+#' Accounts are free. If the project asks you to confirm your email, the call
+#' returns without error and says "Check your email to confirm your account,
+#' then call sign_in()."; confirm, then call \code{sign_in()}.
+#'
 #' @param client A client from \code{client()}.
 #' @param email User email.
 #' @param password User password.
 #' @param name Optional display name stored in user metadata.
 #'
-#' @return A list with \code{client}, \code{session}, \code{user}, and raw \code{data}.
+#' @return A list with \code{client} (signed in when no email confirmation is
+#'   needed), \code{session} (\code{NULL} when confirmation is needed),
+#'   \code{user}, and raw \code{data}.
+#' @examplesIf interactive()
+#' res = sign_up(client(), "you@example.com", "a-long-password", name = "You")
 #' @export
 sign_up = function(client, email, password, name = NULL) {
   si_auth_signup(client, email, password, display_name = name)
@@ -43,19 +59,32 @@ sign_up = function(client, email, password, name = NULL) {
 
 #' Sign in with email and password
 #'
+#' The session is kept inside the returned client. When its access token has
+#' under a minute left, the next request renews it through the refresh token;
+#' if that fails you are asked to sign in again.
+#'
 #' @param client A client from \code{client()}.
 #' @param email User email.
 #' @param password User password.
 #'
 #' @return A list with authenticated \code{client}, \code{session}, and raw \code{data}.
+#' @examplesIf interactive()
+#' cli = sign_in(client(), "you@example.com", "a-long-password")$client
 #' @export
 sign_in = si_auth_signin
 
 #' Request a password reset email
 #'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
+#' Pass an \code{email} to use it while signed out. With no \code{email}, the
+#' signed-in user's own email is used; signed out with no \code{email} is an
+#' error.
+#'
+#' @param client A client from \code{client()}.
+#' @param email Optional email address to send the reset link to.
 #'
 #' @return Parsed response payload from Supabase auth.
+#' @examplesIf interactive()
+#' send_password_reset(client(), email = "you@example.com")
 #' @export
 send_password_reset = si_auth_reset_password
 
@@ -64,6 +93,9 @@ send_password_reset = si_auth_reset_password
 #' @param client A client from \code{client()} authenticated with \code{sign_in()}.
 #'
 #' @return A list with \code{status}, \code{user_id}, and \code{message}.
+#' @examplesIf interactive()
+#' cli = sign_in(client(), "you@example.com", "a-long-password")$client
+#' delete_account(cli)
 #' @export
 delete_account = si_auth_delete_account
 
@@ -94,53 +126,84 @@ get_theme_keywords = si_get_theme_keywords
 
 #' Search for locations by place name
 #'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
+#' No sign-in needed. A few official places are stored under a different name
+#' than people type (Los Angeles is stored as "La"); searching their usual
+#' name (for example "Los Angeles", "New York", "Oklahoma City", "Berkeley")
+#' still finds them, listed first with their real name.
+#'
+#' @param client A client from \code{client()}.
 #' @param query Place name to search.
 #' @param country Optional country filter.
 #' @param state Optional state/region filter.
-#' @param limit Maximum rows to return (default 5).
+#' @param limit Maximum rows to return (default 5, at most 5).
 #'
-#' @return A tibble of matching location rows.
+#' @return A tibble of matching places with columns \code{location_id},
+#'   \code{area_type}, \code{area_id}, \code{place_name}, \code{country} and
+#'   \code{state}. Official places (ids not starting with \code{USR}) come
+#'   before areas people added.
+#' @examples
+#' \donttest{
+#' search_locations(client(), "Los Angeles")
+#' }
 #' @export
 search_locations = function(client, query, country = NULL, state = NULL, limit = 5L) {
   si_get_polygon_lookup_by_place_name(client, place_name = query, country = country, state = state, limit = limit)
 }
 
-#' Get boundary by OpenStreetMap ID
-#'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
-#' @param osm_id Numeric OSM identifier.
-#'
-#' @return A tibble with boundary geometry.
-#' @export
-get_boundary_by_osm_id = si_get_polygon_by_osm_id
-
 #' Get boundary by location ID
 #'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
+#' No sign-in needed.
+#'
+#' @param client A client from \code{client()}.
 #' @param location_id Location identifier.
 #'
-#' @return A tibble with boundary geometry.
+#' @return A tibble with one row per boundary and columns \code{location_id},
+#'   \code{area_type}, \code{area_id}, \code{bounds_id}, \code{name},
+#'   \code{display_name}, \code{osm_id} and \code{geometry}. \code{geometry}
+#'   is the boundary as a GeoJSON string (a Polygon or MultiPolygon, CRS
+#'   4326); \code{submit_request()} accepts it as is. No rows when the id is
+#'   unknown.
+#' @examples
+#' \donttest{
+#' get_boundary_by_location_id(client(), "000000000000020")
+#' }
 #' @export
 get_boundary_by_location_id = si_get_polygon_by_location_id
 
 #' Get boundary by area ID
 #'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
+#' No sign-in needed.
+#'
+#' @param client A client from \code{client()}.
 #' @param area_id UUID area identifier.
 #'
-#' @return A tibble with boundary geometry.
+#' @return A tibble with the same columns as
+#'   \code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
+#' @examples
+#' \donttest{
+#' cli = client()
+#' area = search_locations(cli, "Berkeley")$area_id[[1]]
+#' get_boundary_by_area_id(cli, area)
+#' }
 #' @export
 get_boundary_by_area_id = si_get_polygon_by_area_id
 
 #' Get boundary by place name
 #'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
+#' No sign-in needed. The usual names of a few official places (for example
+#' "Los Angeles") are matched by id, as in \code{search_locations()}.
+#'
+#' @param client A client from \code{client()}.
 #' @param query Place name to resolve.
 #' @param country Optional country filter.
 #' @param state Optional state/region filter.
 #'
-#' @return A tibble with boundary geometry.
+#' @return A tibble with the same columns as
+#'   \code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
+#' @examples
+#' \donttest{
+#' get_boundary_by_place_name(client(), "Los Angeles")
+#' }
 #' @export
 get_boundary_by_place_name = function(client, query, country = NULL, state = NULL) {
   si_get_polygon_by_place_name(client, place_name = query, country = country, state = state)
@@ -148,30 +211,45 @@ get_boundary_by_place_name = function(client, query, country = NULL, state = NUL
 
 #' Get scorecard results for a location
 #'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
-#' @param osm_id Optional OSM ID.
-#' @param location_id Optional location ID.
-#' @param limit Maximum rows (default 100).
+#' No sign-in needed.
+#'
+#' @param client A client from \code{client()}.
+#' @param location_id Location identifier (a required, single string).
+#' @param limit Maximum rows (default 100, at most 100).
 #' @param offset Pagination offset.
 #'
-#' @return A tibble of scorecard results.
+#' @return A tibble of scorecard results, one row per result.
+#' @examples
+#' \donttest{
+#' get_scorecard(client(), "000000000000020", limit = 5)
+#' }
 #' @export
 get_scorecard = si_get_scorecard_results
 
 #' Get social-infrastructure sites for a location
 #'
-#' A call returns at most 1,000 rows.
+#' No sign-in needed. Sites are read in pages of 1,000 (ordered by \code{id})
+#' until every site is in hand or \code{limit} is reached, with a short pause
+#' between pages. A large city has over 10,000 sites, so pass \code{limit} to
+#' take just a sample.
 #'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
+#' @param client A client from \code{client()}.
 #' @param location_id Location identifier.
-#' @param limit Maximum rows (default 1000, also the most a call returns).
+#' @param limit Maximum rows (default \code{Inf}, every site).
 #'
 #' @return A tibble with one row per site, including \code{name}, \code{type},
-#'   \code{source_id} and \code{source_confidence}. \code{source_confidence} is
-#'   Overture's 0 to 1 confidence that the place exists (Overture places are
-#'   kept only above 0.90); Google Places sites have none.
+#'   \code{source_id} and \code{source_confidence}, plus \code{longitude} and
+#'   \code{latitude} (WGS 84) taken from the site's point. There is no
+#'   \code{geometry} column. \code{source_confidence} is Overture's 0 to 1
+#'   confidence that the place exists (Overture places are kept only above
+#'   0.90); Google Places sites have none. Zero rows when the location has
+#'   no sites.
+#' @examples
+#' \donttest{
+#' get_sites(client(), "000000000000003", limit = 50)
+#' }
 #' @export
-get_sites = si_get_sites_by_location_id
+get_sites = si_get_sites
 
 #' Submit a scorecard request for a new area
 #'
@@ -179,19 +257,22 @@ get_sites = si_get_sites_by_location_id
 #' scored server-side. Poll \code{get_request_status()} until it finishes.
 #'
 #' @param client A client from \code{client()} authenticated with \code{sign_in()}.
-#' @param geometry GeoJSON geometry (Polygon or MultiPolygon, CRS 4326).
+#' @param geometry GeoJSON geometry (Polygon or MultiPolygon, CRS 4326), as a
+#'   list or as a GeoJSON string such as the \code{geometry} column of
+#'   \code{get_boundary_by_location_id()}.
 #' @param name Optional short identifier.
 #' @param display_name Optional user-facing label.
 #' @param place_name Optional place name metadata.
 #' @param country Country code (default \code{"US"}).
 #' @param state Optional state/region.
-#' @param theme_ids Optional integer vector or CSV string of theme IDs;
-#'   \code{NULL} uses the server default.
-#' @param ... Retired arguments from the keyword-search era
-#'   (\code{sites_grid_sqkm}, \code{n_keywords}) are accepted and ignored
-#'   with a warning.
 #'
 #' @return A list with \code{request}, \code{location_id}, and related fields.
+#'   The call is sent once and never retried, so a server error reaches you
+#'   as an error instead of a second request.
+#' @examplesIf interactive()
+#' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+#' shape = get_boundary_by_location_id(cli, "000000000000003")$geometry[[1]]
+#' submit_request(cli, shape, name = "my-copy")
 #' @export
 submit_request = si_submit_request
 
@@ -200,7 +281,11 @@ submit_request = si_submit_request
 #' @param client A client from \code{client()} authenticated with \code{sign_in()}.
 #' @param request_id Request UUID.
 #'
-#' @return A tibble with one row.
+#' @return A tibble with one row (empty when the request is not yours or does
+#'   not exist), including \code{id} and \code{status}.
+#' @examplesIf interactive()
+#' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+#' get_request_status(cli, "00000000-0000-4000-8000-000000000000")
 #' @export
 get_request_status = si_get_request_status
 
@@ -210,17 +295,12 @@ get_request_status = si_get_request_status
 #' @param limit Maximum rows (default 100).
 #' @param offset Pagination offset.
 #'
-#' @return A tibble of request rows.
+#' @return A tibble of request rows, newest first.
+#' @examplesIf interactive()
+#' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+#' get_requests(cli, limit = 10)
 #' @export
 get_requests = si_get_requests
-
-#' Get current subscription profile
-#'
-#' @param client A client from \code{client()} authenticated with \code{sign_in()}.
-#'
-#' @return A tibble with profile row.
-#' @export
-get_subscription = si_get_subscription
 
 #' Get usage summary for a date range
 #'
@@ -229,6 +309,9 @@ get_subscription = si_get_subscription
 #' @param end_date Optional end date (YYYY-MM-DD).
 #'
 #' @return A tibble with usage metrics.
+#' @examplesIf interactive()
+#' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+#' get_usage(cli, start_date = "2026-12-01")
 #' @export
 get_usage = si_get_usage
 
@@ -267,5 +350,8 @@ get_usage = si_get_usage
 #'     next free up capacity (POSIXct, UTC), or \code{NA}.}
 #' }
 #' A limit of \code{NA} means unlimited.
+#' @examplesIf interactive()
+#' cli = sign_in(client(), "me@example.org", Sys.getenv("SI_PASSWORD"))$client
+#' get_remaining_queries(cli)
 #' @export
 get_remaining_queries = si_get_remaining_queries

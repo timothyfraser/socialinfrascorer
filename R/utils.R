@@ -3,8 +3,39 @@
   if (is.null(lhs)) rhs else lhs
 }
 
+# An ISO 8601 time (UTC "Z", an offset, or none = UTC) as POSIXct; NULL when
+# it cannot be read.
 #' @keywords internal
-si_clamp_limit = function(limit, max_limit = 1000L) {
+#' @noRd
+si_parse_utc = function(x) {
+  x = trimws(as.character(x))
+  offset = 0
+  if (grepl("T.*[+-][0-9]{2}:?[0-9]{2}$", x)) {
+    m = regmatches(x, regexec("([+-])([0-9]{2}):?([0-9]{2})$", x))[[1]]
+    offset = (if (m[2] == "-") -1 else 1) * (as.numeric(m[3]) * 3600 + as.numeric(m[4]) * 60)
+    x = sub("[+-][0-9]{2}:?[0-9]{2}$", "", x)
+  }
+  x = sub("Z$", "", x)
+  x = sub("\\.[0-9]+$", "", x)
+  x = sub("T", " ", x, fixed = TRUE)
+  out = as.POSIXct(x, tz = "UTC", format = "%Y-%m-%d %H:%M:%S")
+  if (is.na(out)) out = as.POSIXct(x, tz = "UTC", format = "%Y-%m-%d %H:%M")
+  if (is.na(out)) {
+    return(NULL)
+  }
+  out - offset
+}
+
+# A POSIXct in the user's own time zone, e.g. "2026-12-17 14:05 EST".
+#' @keywords internal
+#' @noRd
+si_format_local = function(x) {
+  attr(x, "tzone") = ""
+  format(x, "%Y-%m-%d %H:%M %Z")
+}
+
+#' @keywords internal
+si_clamp_limit =function(limit, max_limit = 1000L) {
   lim = as.integer(limit)
   max_lim = as.integer(max_limit)
   if (is.na(max_lim) || max_lim < 1L) {

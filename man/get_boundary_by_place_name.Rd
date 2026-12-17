@@ -7,7 +7,7 @@
 get_boundary_by_place_name(client, query, country = NULL, state = NULL)
 }
 \arguments{
-\item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
+\item{client}{A client from \code{client()}.}
 
 \item{query}{Place name to resolve.}
 
@@ -16,8 +16,15 @@ get_boundary_by_place_name(client, query, country = NULL, state = NULL)
 \item{state}{Optional state/region filter.}
 }
 \value{
-A tibble with boundary geometry.
+A tibble with the same columns as
+\code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
 }
 \description{
-Get boundary by place name
+No sign-in needed. The usual names of a few official places (for example
+"Los Angeles") are matched by id, as in \code{search_locations()}.
+}
+\examples{
+\donttest{
+get_boundary_by_place_name(client(), "Los Angeles")
+}
 }

@@ -7,7 +7,7 @@
 search_locations(client, query, country = NULL, state = NULL, limit = 5L)
 }
 \arguments{
-\item{client}{A client from \code{client()} authenticated with \code{sign_in()}.}
+\item{client}{A client from \code{client()}.}
 
 \item{query}{Place name to search.}
 
@@ -15,11 +15,22 @@ search_locations(client, query, country = NULL, state = NULL, limit = 5L)
 
 \item{state}{Optional state/region filter.}
 
-\item{limit}{Maximum rows to return (default 5).}
+\item{limit}{Maximum rows to return (default 5, at most 5).}
 }
 \value{
-A tibble of matching location rows.
+A tibble of matching places with columns \code{location_id},
+\code{area_type}, \code{area_id}, \code{place_name}, \code{country} and
+\code{state}. Official places (ids not starting with \code{USR}) come
+before areas people added.
 }
 \description{
-Search for locations by place name
+No sign-in needed. A few official places are stored under a different name
+than people type (Los Angeles is stored as "La"); searching their usual
+name (for example "Los Angeles", "New York", "Oklahoma City", "Berkeley")
+still finds them, listed first with their real name.
+}
+\examples{
+\donttest{
+search_locations(client(), "Los Angeles")
+}
 }

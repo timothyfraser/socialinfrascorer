@@ -1,8 +1,10 @@
-#' Get scorecard results for a location or OSM area
+#' Get scorecard results for a location
 #'
-#' @param client A client from `client()` authenticated with `sign_in()`.
-#' @param osm_id Optional OSM ID used to resolve one bounds area.
-#' @param location_id Optional location_id used for direct scorecard lookup.
+#' Reads `fn_scorecard_result_by_location_id`. This call must not send the
+#' GeoJSON `Accept` header: the function returns no geometry and answers 400.
+#'
+#' @param client A client from `client()`.
+#' @param location_id Location identifier.
 #' @param limit Maximum rows to return (hard capped to 100).
 #' @param offset Pagination offset.
 #'
@@ -10,11 +12,13 @@
 #' @keywords internal
 #' @noRd
 si_get_scorecard_results = function(client,
-                                    osm_id = NULL,
-                                    location_id = NULL,
+                                    location_id,
                                     limit = 100L,
                                     offset = 0L) {
-  si_require_auth(client)
+  if (missing(location_id) || !is.character(location_id) || length(location_id) != 1 ||
+      is.na(location_id) || nchar(trimws(location_id)) == 0) {
+    stop("`location_id` must be a non-empty string.")
+  }
 
   limit = si_clamp_limit(limit, max_limit = 100L)
   offset = as.integer(offset)
@@ -22,44 +26,16 @@ si_get_scorecard_results = function(client,
     stop("`offset` must be a non-negative integer.")
   }
 
-  has_osm = !is.null(osm_id)
-  has_location = !is.null(location_id)
-  if ((has_osm && has_location) || (!has_osm && !has_location)) {
-    stop("Provide exactly one of `osm_id` or `location_id`.")
-  }
-
-  if (has_location) {
-    data = si_perform(
-      client,
-      "/rest/v1/rpc/fn_scorecard_result_by_location_id",
-      body = list(
-        p_location_id = as.character(location_id),
-        p_limit = limit,
-        p_offset = offset
-      ),
-      auth = TRUE
-    )
-    return(si_as_tibble(data))
-  }
-
-  bounds_row = si_get_polygon_by_osm_id(client, osm_id)
-  if (nrow(bounds_row) == 0) {
-    return(dplyr::tibble())
-  }
-
-  bounds_id = as.character(bounds_row$id[[1]])
   data = si_perform(
     client,
-    "/rest/v1/scorecard_result",
-    method = "GET",
-    query = list(
-      area_type = "eq.bounds",
-      area_id = paste0("eq.", bounds_id),
-      order = "computed_at.desc,id.desc",
-      limit = limit,
-      offset = offset
+    "/rest/v1/rpc/fn_scorecard_result_by_location_id",
+    body = list(
+      p_location_id = trimws(location_id),
+      p_limit = limit,
+      p_offset = offset
     ),
-    auth = TRUE
+    auth = FALSE,
+    retry = TRUE
   )
   si_as_tibble(data)
 }

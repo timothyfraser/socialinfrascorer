@@ -14,19 +14,32 @@
 #   httr2/libcurl.
 # * a function set in `options(socialinfrascorer.backend = )` is used as is
 #   (tests inject a fake backend this way).
+#
+# A backend signals a failed connection with a condition of class
+# `si_connection_error` (retried on reads) and a time-out with
+# `si_timeout_error` (never retried). Both also inherit `si_http_error`.
 
 #' Perform one Supabase request
+#'
+#' The bearer token is always the user's access token when the client holds
+#' one (renewed first when under 60 s are left), otherwise the publishable key.
 #'
 #' @param client A client from `client()`.
 #' @param path Path below the Supabase URL, e.g. `"/rest/v1/rpc/fn_get_themes"`.
 #' @param method HTTP method.
 #' @param body Optional R object sent as a JSON body.
 #' @param query Optional named list of query parameters.
-#' @param auth Use the signed-in user's access token (when present) instead
-#'   of the anon key as the bearer token.
+#' @param auth `TRUE` when the call needs a signed-in user: signed out, it
+#'   fails before any network call.
+#' @param headers Optional named list of extra headers, merged over the
+#'   defaults.
+#' @param retry `TRUE` for reads: retry at most twice on a connection failure
+#'   or HTTP 502, 503 or 504 (never on 429).
+#' @param simplify `TRUE` for jsonlite's simplified result, `FALSE` for a plain
+#'   nested list (needed for GeoJSON).
 #'
-#' @return The parsed JSON reply (simplified), or an empty data frame when
-#'   the reply has no JSON body.
+#' @return The parsed JSON reply, or an empty data frame when the reply has no
+#'   JSON body.
 #' @keywords internal
 #' @noRd
 si_perform = function(client,
@@ -34,17 +47,66 @@ si_perform = function(client,
                       method = "POST",
                       body = NULL,
                       query = NULL,
-                      auth = FALSE) {
+                      auth = FALSE,
+                      headers = NULL,
+                      retry = FALSE,
+                      simplify = TRUE) {
+  if (isTRUE(auth)) {
+    si_require_auth(client)
+  }
+  si_maybe_renew(client)
   req = si_build_request(
     client = client,
     path = path,
     method = method,
     body = body,
     query = query,
-    auth = auth
+    auth = auth,
+    headers = headers
   )
-  resp = si_backend_fn()(req)
-  si_parse_body(status = resp$status, body_text = resp$body)
+  resp = si_send(req, retry = retry)
+  si_parse_body(status = resp$status, body_text = resp$body, simplify = simplify)
+}
+
+#' Send a request to the backend, retrying reads (B7)
+#'
+#' Retries at most twice, only when `retry = TRUE`, on a connection failure or
+#' status 502, 503, 504. Never on 429 or any other status, never on a time-out.
+#'
+#' @keywords internal
+#' @noRd
+si_send = function(req, retry = FALSE) {
+  backend = si_backend_fn()
+  max_tries = if (isTRUE(retry)) 3L else 1L
+  pause = getOption("socialinfrascorer.retry_pause", 1)
+  for (i in seq_len(max_tries)) {
+    last = i == max_tries
+    resp = tryCatch(backend(req), si_connection_error = function(e) e)
+    if (inherits(resp, "si_connection_error")) {
+      if (last) stop(resp)
+    } else if (!(as.integer(resp$status) %in% c(502L, 503L, 504L)) || last) {
+      return(resp)
+    }
+    if (is.numeric(pause) && pause > 0) Sys.sleep(pause)
+  }
+}
+
+#' Signal a classed `si_http_error`
+#'
+#' @param class Extra leading classes, e.g. `"si_connection_error"`.
+#' @keywords internal
+#' @noRd
+si_signal_error = function(message, status = 0L, class = NULL, body = "", retry_at = NULL) {
+  stop(structure(
+    class = c(class, "si_http_error", "error", "condition"),
+    list(
+      message = message,
+      call = NULL,
+      status = as.integer(status),
+      body = body,
+      retry_at = retry_at
+    )
+  ))
 }
 
 #' Which HTTP backend is in use
@@ -95,7 +157,8 @@ si_build_request = function(client,
                             method = "POST",
                             body = NULL,
                             query = NULL,
-                            auth = FALSE) {
+                            auth = FALSE,
+                            headers = NULL) {
   method = toupper(method)
   url = paste0(client$supabase_url, path)
   query_string = si_format_query(query)
@@ -106,23 +169,29 @@ si_build_request = function(client,
   list(
     method = method,
     url = url,
-    headers = si_common_headers(client, use_auth = auth),
+    headers = si_common_headers(client, extra = headers),
     body = if (is.null(body)) NULL else si_to_json(body)
   )
 }
 
+# Defaults, then `extra` merged over them (header names compare ignoring case).
 #' @keywords internal
 #' @noRd
-si_common_headers = function(client, use_auth = FALSE) {
-  token = client$anon_key
-  if (isTRUE(use_auth) && !is.null(client$access_token) && nchar(client$access_token) > 0) {
-    token = client$access_token
-  }
-  c(
+si_common_headers = function(client, extra = NULL) {
+  token = si_access_token(client) %||% client$anon_key
+  out = c(
     apikey = client$anon_key,
     `Content-Type` = "application/json",
     Authorization = paste("Bearer", token)
   )
+  if (length(extra) > 0) {
+    extra = unlist(extra)
+    for (nm in names(extra)) {
+      out = out[tolower(names(out)) != tolower(nm)]
+      out[[nm]] = as.character(extra[[nm]])
+    }
+  }
+  out
 }
 
 # Same serialisation httr2::req_body_json() uses, so requests are unchanged.
@@ -157,11 +226,42 @@ si_format_query = function(query) {
   paste0(names(query), "=", values, collapse = "&")
 }
 
+# The first non-empty text among the server's message fields (B1).
+#' @keywords internal
+#' @noRd
+si_error_text = function(parsed) {
+  if (!is.list(parsed)) {
+    return(NULL)
+  }
+  for (field in c("message", "msg", "error_description", "error")) {
+    value = parsed[[field]]
+    if (is.character(value) && length(value) >= 1 && nzchar(trimws(value[[1]]))) {
+      return(trimws(value[[1]]))
+    }
+  }
+  NULL
+}
+
+# `retry_at=<ISO UTC time>` inside a PostgREST `hint`, as POSIXct (or NULL).
+#' @keywords internal
+#' @noRd
+si_retry_at = function(parsed) {
+  hint = if (is.list(parsed)) parsed$hint else NULL
+  if (!is.character(hint) || length(hint) < 1) {
+    return(NULL)
+  }
+  hit = regmatches(hint[[1]], regexpr("retry_at=[0-9T:. +-]+Z?", hint[[1]]))
+  if (length(hit) == 0) {
+    return(NULL)
+  }
+  si_parse_utc(sub("^retry_at=", "", hit))
+}
+
 #' Parse a Supabase reply, raising its error message on HTTP >= 400
 #'
 #' @keywords internal
 #' @noRd
-si_parse_body = function(status, body_text) {
+si_parse_body = function(status, body_text, simplify = TRUE) {
   status = as.integer(status)
   if (is.null(body_text) || length(body_text) == 0 || is.na(body_text)) {
     body_text = ""
@@ -172,40 +272,50 @@ si_parse_body = function(status, body_text) {
       jsonlite::fromJSON(body_text, simplifyVector = FALSE),
       error = function(e) NULL
     )
-    err_msg = if (is.list(parsed_err) && !is.null(parsed_err$message)) {
-      as.character(parsed_err$message)
-    } else if (is.list(parsed_err) && !is.null(parsed_err$msg)) {
-      as.character(parsed_err$msg)
-    } else if (is.list(parsed_err) && !is.null(parsed_err$error_description)) {
-      as.character(parsed_err$error_description)
-    } else if (is.list(parsed_err) && !is.null(parsed_err$error)) {
-      as.character(parsed_err$error)
-    } else if (nzchar(body_text)) {
-      body_text
-    } else {
-      paste("HTTP", status)
+    err_msg = si_error_text(parsed_err)
+    if (is.null(err_msg)) {
+      plain = trimws(body_text)
+      # A short plain-text reply is worth showing; JSON and HTML are not.
+      err_msg = if (nzchar(plain) && nchar(plain) <= 200 && !grepl("^[[{<]", plain)) {
+        plain
+      } else if (is.na(status) || status == 0L) {
+        "No answer from the server."
+      } else {
+        paste0("HTTP ", status, ": the server sent no error message.")
+      }
     }
-    cnd = structure(
-      class = c("si_http_error", "error", "condition"),
-      list(message = err_msg, call = NULL, status = status, body = body_text)
+    retry_at = si_retry_at(parsed_err)
+    if (!is.null(retry_at)) {
+      err_msg = paste0(
+        sub("\\.?\\s*$", ".", err_msg),
+        " Try again after ", si_format_local(retry_at), "."
+      )
+    }
+    si_signal_error(
+      err_msg,
+      status = if (is.na(status)) 0L else status,
+      body = body_text,
+      retry_at = retry_at
     )
-    stop(cnd)
   }
 
   if (!nzchar(body_text)) {
-    return(data.frame())
+    return(if (isTRUE(simplify)) data.frame() else list())
   }
   parsed = tryCatch(
-    jsonlite::fromJSON(body_text, simplifyVector = TRUE),
+    jsonlite::fromJSON(body_text, simplifyVector = isTRUE(simplify)),
     error = function(e) NULL
   )
   if (is.null(parsed)) {
-    return(data.frame())
+    return(if (isTRUE(simplify)) data.frame() else list())
   }
   parsed
 }
 
 #' httr2 backend
+#'
+#' 60 s per request. A failed connection signals `si_connection_error`, a
+#' time-out `si_timeout_error`.
 #'
 #' @keywords internal
 #' @noRd
@@ -216,9 +326,30 @@ si_backend_httr2 = function(req) {
   if (!is.null(req$body)) {
     r = httr2::req_body_raw(r, req$body, type = "application/json")
   }
+  r = httr2::req_timeout(r, 60)
   # Let si_parse_body() turn HTTP errors into Supabase's own message.
   r = httr2::req_error(r, is_error = function(resp) FALSE)
-  resp = httr2::req_perform(r)
+  resp = tryCatch(
+    httr2::req_perform(r),
+    error = function(e) {
+      parent_classes = if (is.null(e$parent)) character() else class(e$parent)
+      text = paste(conditionMessage(e), if (is.null(e$parent)) "" else conditionMessage(e$parent))
+      if (any(grepl("timedout|timeout", parent_classes, ignore.case = TRUE)) ||
+          grepl("time(d)? ?out|timeout", text, ignore.case = TRUE)) {
+        si_signal_error(
+          "The request timed out after 60 seconds. Try again later.",
+          class = "si_timeout_error"
+        )
+      }
+      if (inherits(e, "httr2_failure") || !is.null(e$parent)) {
+        si_signal_error(
+          paste0("Could not reach the server: ", conditionMessage(e)),
+          class = "si_connection_error"
+        )
+      }
+      stop(e)
+    }
+  )
   body = if (httr2::resp_has_body(resp)) {
     tryCatch(httr2::resp_body_string(resp), error = function(e) "")
   } else {
@@ -245,7 +376,10 @@ si_backend_webr = function(req) {
   out = eval_js(si_xhr_js(req))
   res = jsonlite::fromJSON(as.character(out), simplifyVector = TRUE)
   if (!is.null(res$error)) {
-    stop("Network error: ", res$error, call. = FALSE)
+    si_signal_error(
+      paste0("Could not reach the server: ", res$error),
+      class = "si_connection_error"
+    )
   }
   list(status = as.integer(res$status), body = as.character(res$body %||% ""))
 }

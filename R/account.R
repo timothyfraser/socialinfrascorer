@@ -1,24 +1,3 @@
-#' Get current subscription profile
-#'
-#' @param client A client from `client()` authenticated with `sign_in()`.
-#' @return A tibble for the authenticated user's profile row.
-#' @keywords internal
-#' @noRd
-si_get_subscription = function(client) {
-  si_require_auth(client)
-  data = si_perform(
-    client,
-    "/rest/v1/profiles",
-    method = "GET",
-    query = list(
-      select = "id,display_name,role,subscription_tier,created_at,updated_at",
-      limit = 1
-    ),
-    auth = TRUE
-  )
-  si_as_tibble(data)
-}
-
 #' Get usage summary for date range
 #'
 #' @param client A client from `client()` authenticated with `sign_in()`.
@@ -50,7 +29,8 @@ si_get_usage = function(client,
       p_start_date = start_val,
       p_end_date = end_val
     ),
-    auth = TRUE
+    auth = TRUE,
+    retry = TRUE
   )
   si_as_tibble(data)
 }
@@ -73,7 +53,8 @@ si_get_remaining_queries = function(client) {
     client,
     "/rest/v1/rpc/fn_fair_use_status",
     body = structure(list(), names = character(0)),
-    auth = TRUE
+    auth = TRUE,
+    retry = TRUE
   )
   si_fair_use_tibble(data)
 }

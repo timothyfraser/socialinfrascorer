@@ -13,10 +13,6 @@
 #' @param place_name Optional place name metadata.
 #' @param country Country code or name (default \code{"US"}).
 #' @param state Optional state/region metadata.
-#' @param theme_ids Optional integer vector or comma-separated string of
-#'   theme IDs. \code{NULL} uses the server default.
-#' @param ... Retired arguments (\code{sites_grid_sqkm}, \code{n_keywords})
-#'   are accepted and ignored with a warning.
 #'
 #' @return A list with \code{request}, \code{bounds_id}, \code{location_id},
 #'   \code{required_queries}, and \code{usage} fields.
@@ -28,29 +24,15 @@ si_submit_request = function(client,
                              display_name = NULL,
                              place_name = NULL,
                              country = "US",
-                             state = NULL,
-                             theme_ids = NULL,
-                             ...) {
-  si_retired_args(..., .retired = c("sites_grid_sqkm", "n_keywords"))
+                             state = NULL) {
   si_require_auth(client)
 
-  # Coerce geometry to a JSON string for the RPC
+  # Coerce geometry to a JSON string for the RPC. A string (such as the
+  # `geometry` column of get_boundary_by_*()) is used as is.
   if (is.character(geometry) && length(geometry) == 1) {
     geometry_json = geometry
   } else {
-    geometry_json = jsonlite::toJSON(geometry, auto_unbox = TRUE, null = "null")
-  }
-
-  # Coerce theme_ids to CSV string
-  theme_ids_csv = NULL
-  if (!is.null(theme_ids)) {
-    if (is.numeric(theme_ids) || is.integer(theme_ids)) {
-      theme_ids_csv = paste(as.integer(theme_ids), collapse = ",")
-    } else if (is.character(theme_ids) && length(theme_ids) == 1) {
-      theme_ids_csv = trimws(theme_ids)
-    } else {
-      stop("`theme_ids` must be an integer vector or a comma-separated string.")
-    }
+    geometry_json = jsonlite::toJSON(geometry, auto_unbox = TRUE, null = "null", digits = NA)
   }
 
   payload = list(
@@ -63,11 +45,12 @@ si_submit_request = function(client,
       "US"
     },
     p_state = if (!is.null(state)) trimws(as.character(state)) else NULL,
-    p_place_name = if (!is.null(place_name)) trimws(as.character(place_name)) else NULL,
-    p_theme_ids = theme_ids_csv
+    p_place_name = if (!is.null(place_name)) trimws(as.character(place_name)) else NULL
   )
 
-  data = si_perform(client, "/rest/v1/rpc/fn_submit_request", body = payload, auth = TRUE)
+  # Never retried: a second try could create a second request.
+  data = si_perform(client, "/rest/v1/rpc/fn_submit_request", body = payload,
+                    auth = TRUE, retry = FALSE)
 
   # fn_submit_request returns a jsonb scalar; PostgREST wraps it.
   if (is.character(data) && length(data) == 1) {
@@ -103,7 +86,8 @@ si_get_request_status = function(client, request_id) {
       select = "*",
       limit = 1
     ),
-    auth = TRUE
+    auth = TRUE,
+    retry = TRUE
   )
   si_as_tibble(data)
 }
@@ -133,7 +117,8 @@ si_get_requests = function(client, limit = 100L, offset = 0L) {
       p_limit = limit,
       p_offset = offset
     ),
-    auth = TRUE
+    auth = TRUE,
+    retry = TRUE
   )
   si_as_tibble(data)
 }

@@ -128,7 +128,7 @@ test_that("remaining counts never go below zero", {
 
 test_that("requires a signed-in client", {
   anon = si_client(fake_url, anon_key = "anon-key")
-  expect_error(get_remaining_queries(anon), "authenticated user")
+  expect_error(get_remaining_queries(anon), "sign_in")
 })
 
 test_that("server errors are surfaced", {
@@ -154,8 +154,9 @@ test_that("timestamps with non-UTC offsets are converted to UTC", {
   expect_true(is.na(si_parse_timestamp("not a time")))
 })
 
-test_that("si_change_subscription() has been removed", {
+test_that("subscription functions have been removed", {
   ns = asNamespace("socialinfrascorer")
-  expect_false(exists("si_change_subscription", envir = ns, inherits = FALSE))
-  expect_false(exists("change_subscription", envir = ns, inherits = FALSE))
+  for (nm in c("si_change_subscription", "change_subscription", "si_get_subscription", "get_subscription")) {
+    expect_false(exists(nm, envir = ns, inherits = FALSE), info = nm)
+  }
 })

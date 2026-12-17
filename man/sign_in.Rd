@@ -17,5 +17,12 @@ sign_in(client, email, password)
 A list with authenticated \code{client}, \code{session}, and raw \code{data}.
 }
 \description{
-Sign in with email and password
+The session is kept inside the returned client. When its access token has
+under a minute left, the next request renews it through the refresh token;
+if that fails you are asked to sign in again.
+}
+\examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+cli = sign_in(client(), "you@example.com", "a-long-password")$client
+\dontshow{\}) # examplesIf}
 }

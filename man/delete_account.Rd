@@ -15,3 +15,9 @@ A list with \code{status}, \code{user_id}, and \code{message}.
 \description{
 Delete the currently authenticated account
 }
+\examples{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+cli = sign_in(client(), "you@example.com", "a-long-password")$client
+delete_account(cli)
+\dontshow{\}) # examplesIf}
+}
