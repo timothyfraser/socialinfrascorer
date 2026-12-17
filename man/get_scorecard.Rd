@@ -16,7 +16,8 @@ get_scorecard(client, location_id, limit = 100L, offset = 0L)
 \item{offset}{Pagination offset.}
 }
 \value{
-A tibble of scorecard results, one row per result.
+A tibble of scorecard results, one row per scoring run, newest
+first (\code{computed_at}). The first row is the current grade.
 }
 \description{
 No sign-in needed.

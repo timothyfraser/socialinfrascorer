@@ -226,7 +226,8 @@ get_boundary_by_place_name = function(client, query, country = NULL, state = NUL
 #' @param limit Maximum rows (default 100, at most 100).
 #' @param offset Pagination offset.
 #'
-#' @return A tibble of scorecard results, one row per result.
+#' @return A tibble of scorecard results, one row per scoring run, newest
+#'   first (\code{computed_at}). The first row is the current grade.
 #' @examples
 #' \donttest{
 #' get_scorecard(client(), "000000000000018", limit = 5)
