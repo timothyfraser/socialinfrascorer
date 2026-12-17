@@ -16,7 +16,7 @@ description: Use to find a place by name, OpenStreetMap id, location id or area 
 
 ## Steps
 
-All calls need a signed-in client, `authed`, from [`si-get-started`](../si-get-started/SKILL.md).
+All calls need a signed-in client, `authed`, from [`si-get-started`](../si-get-started/SKILL.md): `authed = sign_in(client(), email, password)$client`.
 
 1. **Search by name** when you are not sure which place is meant. Read the candidates and ask the user if several fit. Arguments: `?search_locations`.
 

@@ -27,7 +27,7 @@ Every route is a `GET`. There are 27. The base URL is `base` in the examples bel
 
 Parameters for each route are in the explorer. Name no other route.
 
-## Three examples
+## Four examples
 
 These use only `jsonlite`; no package from this repository is needed.
 
@@ -38,14 +38,19 @@ base = "https://socialinfrastructure.info/content/7194022a-1e64-433b-894c-f992d5
 seattle = jsonlite::fromJSON(paste0(base, "/scorecard/seattle"))
 ```
 
-2. **Sites by type:** `/cities/{id_or_name}/sites`. Leave out `type` for every site, or pass one of `Park`, `Place of Worship`, `Social Business`, `Community Space` (spelled exactly so).
+2. **Site counts by type:** `/scorecard/{id_or_name}/breakdown`. One small answer: `scorecard` plus `counts_by_type` (`type`, `count`). Use this for totals.
 
 ```r
-sites = jsonlite::fromJSON(paste0(base, "/cities/seattle/sites"))
+counts = jsonlite::fromJSON(paste0(base, "/scorecard/seattle/breakdown"))$counts_by_type
+```
+
+3. **Every site in a city:** `/cities/{id_or_name}/sites` returns `sites` (each with `id`, `name`, `type`, `geometry`) and `count`. It has no row cap, so a large city runs to several megabytes. Pass `type` to narrow it: one of `Park`, `Place of Worship`, `Social Business`, `Community Space` (spelled exactly so).
+
+```r
 parks = jsonlite::fromJSON(paste0(base, "/cities/seattle/sites?type=", utils::URLencode("Park")))
 ```
 
-3. **The live limits:** `/meta`. Read `request_limits` for drawn-area size, vertex cap and fair use. Do this whenever you state a limit.
+4. **The live limits:** `/meta`. Read `request_limits` for drawn-area size, vertex cap and fair use. Do this whenever you state a limit.
 
 ```r
 meta = jsonlite::fromJSON(paste0(base, "/meta"))

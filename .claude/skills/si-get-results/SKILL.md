@@ -16,7 +16,7 @@ description: Use to read a finished scorecard (grade A to E, density, diversity,
 
 ## Steps
 
-All calls need a signed-in client, `authed`, from [`si-get-started`](../si-get-started/SKILL.md).
+All calls need a signed-in client, `authed`, from [`si-get-started`](../si-get-started/SKILL.md): `authed = sign_in(client(), email, password)$client`.
 
 1. **Get the scorecard** by `location_id` or `osm_id`. It holds the grade (A to E) and the density, diversity and dispersion results. Read the columns the result actually has; do not assume names. Arguments: `?get_scorecard`.
 

@@ -10,13 +10,14 @@ description: Use to request a scorecard for a place or a drawn area, pick themes
 
 ## The web block
 
-- The map can also draw and score an area: [scorecard map](https://socialinfrastructure.info/#/map).
+- The map can also draw and score an area: [scorecard map](https://socialinfrastructure.info/#/map). Anyone can draw there, but "Score this area" needs a sign-in too.
+- With too many requests already waiting, the next submit is refused with a message saying so; wait for some to finish.
 - Package docs: [packages page](https://socialinfrastructure.info/#/packages).
 - Limits are public, live and not in this file: see step 1.
 
 ## Steps
 
-All calls need a signed-in client, `authed`, from [`si-get-started`](../si-get-started/SKILL.md).
+All calls need a signed-in client, `authed`, from [`si-get-started`](../si-get-started/SKILL.md): `authed = sign_in(client(), email, password)$client`.
 
 1. **Read the limits first.** Largest and smallest drawn area, vertex cap, and fair use are in the live `GET /meta` under `request_limits`. Fetch them when you answer; never type them from memory. See [`si-rest-api`](../si-rest-api/SKILL.md) for how to call it.
 2. **Pick themes.** List them, then read the keywords of the ones you want. Arguments: `?get_themes`, `?get_theme_keywords`.
