@@ -189,11 +189,8 @@ get_boundary_by_location_id = si_get_polygon_by_location_id
 #' @return A tibble with the same columns as
 #'   \code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
 #' @examplesIf curl::has_internet()
-#' cli = client()
-#' found = try(search_locations(cli, "Ithaca"))
-#' if (!inherits(found, "try-error") && nrow(found) > 0) {
-#'   try(get_boundary_by_area_id(cli, found$area_id[[1]]))
-#' }
+#' # Ithaca, NY: the area_id column of search_locations(client(), "Ithaca")
+#' try(get_boundary_by_area_id(client(), "67444040-e29c-4c11-b7c4-43a5b4602161"))
 #' @export
 get_boundary_by_area_id = si_get_polygon_by_area_id
 

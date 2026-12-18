@@ -20,10 +20,7 @@ No sign-in needed.
 }
 \examples{
 \dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
-cli = client()
-found = try(search_locations(cli, "Ithaca"))
-if (!inherits(found, "try-error") && nrow(found) > 0) {
-  try(get_boundary_by_area_id(cli, found$area_id[[1]]))
-}
+# Ithaca, NY: the area_id column of search_locations(client(), "Ithaca")
+try(get_boundary_by_area_id(client(), "67444040-e29c-4c11-b7c4-43a5b4602161"))
 \dontshow{\}) # examplesIf}
 }

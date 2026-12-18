@@ -382,7 +382,7 @@ si_backend_httr2 = function(req) {
         si_signal_error(
           paste0(
             "Could not reach ", si_url_host(req$url), ": ",
-            sub("[.[:space:]]+$", "", conditionMessage(if (is.null(e$parent)) e else e$parent)),
+            sub("[.[:space:]]+$", "", gsub("\\s*\n\\s*", " ", conditionMessage(if (is.null(e$parent)) e else e$parent))),
             ". The service may be down; try again later."
           ),
           class = "si_connection_error"
@@ -420,7 +420,7 @@ si_backend_webr = function(req) {
     si_signal_error(
       paste0(
         "Could not reach ", si_url_host(req$url), ": ",
-        sub("[.[:space:]]+$", "", as.character(res$error)),
+        sub("[.[:space:]]+$", "", gsub("\\s*\n\\s*", " ", as.character(res$error))),
         ". The service may be down; try again later."
       ),
       class = "si_connection_error"
