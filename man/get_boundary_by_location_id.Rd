@@ -24,6 +24,6 @@ No sign-in needed.
 }
 \examples{
 \dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
-get_boundary_by_location_id(client(), "000000000000018")
+try(get_boundary_by_location_id(client(), "000000000000018"))
 \dontshow{\}) # examplesIf}
 }

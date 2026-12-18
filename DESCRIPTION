@@ -21,13 +21,12 @@ Description: Reads and requests results from the Social Infrastructure
     social infrastructure, such as parks, libraries and community centers,
     following Fraser et al. (2026) <doi:10.1016/j.procs.2026.08.196>.
     Without an account, users can search places and download their
-    boundaries as GeoJSON, their scorecards and the sites behind them.
-    Sites for new requests come from Overture Maps open data. With a free
-    account, users can
-    request a scorecard for a new area and check their fair-use limits. All
-    calls go through the service's 'Supabase' authentication and 'PostgREST'
-    interfaces, using 'httr2' in desktop R or a browser request inside
-    'webR'.
+    boundaries as 'GeoJSON', their scorecards and the sites behind them.
+    Sites for new requests come from 'Overture Maps' open data. With a free
+    account, users can request a scorecard for a new area and check their
+    fair-use limits. All calls go through the service's 'Supabase'
+    authentication and 'PostgREST' interfaces, using 'httr2' in desktop R or
+    a browser request inside 'webR'.
 URL: https://socialinfrastructure.info/,
     https://github.com/timothyfraser/socialinfrascorer
 BugReports: https://github.com/timothyfraser/socialinfrascorer/issues
@@ -45,8 +44,6 @@ Suggests:
     testthat (>= 3.0.0),
     withr,
     curl,
-    sf,
-    osmdata,
     knitr,
     rmarkdown,
     spelling

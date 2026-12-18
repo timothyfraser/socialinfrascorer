@@ -187,5 +187,5 @@ score.
 ## License
 
 `socialinfrascorer` is free software under the
-[GNU General Public License, version 3](https://www.gnu.org/licenses/gpl-3.0.html)
+[GNU General Public License, version 3](https://cran.r-project.org/web/licenses/GPL-3)
 (GPL-3). The full text is in `LICENSE.md` in the source repository.

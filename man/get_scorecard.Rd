@@ -24,6 +24,6 @@ No sign-in needed.
 }
 \examples{
 \dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
-get_scorecard(client(), "000000000000018", limit = 5)
+try(get_scorecard(client(), "000000000000018", limit = 5))
 \dontshow{\}) # examplesIf}
 }

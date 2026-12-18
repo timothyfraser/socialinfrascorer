@@ -7,7 +7,8 @@
 #
 # Triggers: a pushed version tag (v*) or a by-hand run. Never schedule,
 # pull_request or push to branches (maintainer rule, 2026-12-17).
-# Nothing is published by this workflow.
+# On a version tag it attaches the built source tarball to a GitHub pre-release
+# for that tag. It never submits anything to CRAN.
 on:
   push:
     tags:
@@ -82,3 +83,88 @@ jobs:
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
           args: 'c("--no-manual", "--as-cran")'
           error-on: '"warning"'
+
+  # Builds the CRAN source tarball (+ sha256) once all checks pass; kept as a workflow artifact.
+  tarball:
+    name: Build source tarball
+    needs: [version, R-CMD-check]
+    if: always() && needs.R-CMD-check.result == 'success' && (needs.version.result == 'success' || needs.version.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+
+      - name: Build tarball and checksum
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          R CMD build .
+          count=$(ls socialinfrascorer_*.tar.gz | wc -l)
+          if [ "$count" -ne 1 ]; then
+            echo "::error::Expected exactly one socialinfrascorer_*.tar.gz, found $count"
+            exit 1
+          fi
+          f=$(ls socialinfrascorer_*.tar.gz)
+          sha256sum "$f" > "$f.sha256"
+          ls -l "$f" "$f.sha256"
+          cat "$f.sha256"
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-tarball
+          path: |
+            socialinfrascorer_*.tar.gz
+            socialinfrascorer_*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  # On tag pushes only: attaches the tarball to a GitHub pre-release for the tag.
+  release:
+    name: Attach tarball to the GitHub release
+    needs: tarball
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-tarball
+          path: dist
+
+      - name: Create or update the pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c *.sha256)
+          file=$(cd dist && ls *.tar.gz)
+          sum=$(cut -d' ' -f1 "dist/$file.sha256")
+          notes=$(printf '%s\n' \
+            "File: $file" \
+            "SHA-256: $sum" \
+            "" \
+            "Download the .tar.gz and upload it at https://cran.r-project.org/submit.html, then confirm the email CRAN sends to the maintainer." \
+            "" \
+            "This pre-release becomes the full release once CRAN accepts the package.")
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/* --prerelease --title "socialinfrascorer $TAG" --notes "$notes" --repo "$GITHUB_REPOSITORY"
+          fi

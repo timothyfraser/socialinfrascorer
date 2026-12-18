@@ -155,7 +155,7 @@ get_theme_keywords = si_get_theme_keywords
 #'   \code{state}. Official places (ids not starting with \code{USR}) come
 #'   before areas people added.
 #' @examplesIf curl::has_internet()
-#' search_locations(client(), "Ithaca")
+#' try(search_locations(client(), "Ithaca"))
 #' @export
 search_locations = function(client, query, country = NULL, state = NULL, limit = 5L) {
   si_get_polygon_lookup_by_place_name(client, place_name = query, country = country, state = state, limit = limit)
@@ -175,7 +175,7 @@ search_locations = function(client, query, country = NULL, state = NULL, limit =
 #'   4326); \code{submit_request()} accepts it as is. No rows when the id is
 #'   unknown.
 #' @examplesIf curl::has_internet()
-#' get_boundary_by_location_id(client(), "000000000000018")
+#' try(get_boundary_by_location_id(client(), "000000000000018"))
 #' @export
 get_boundary_by_location_id = si_get_polygon_by_location_id
 
@@ -189,9 +189,8 @@ get_boundary_by_location_id = si_get_polygon_by_location_id
 #' @return A tibble with the same columns as
 #'   \code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
 #' @examplesIf curl::has_internet()
-#' cli = client()
-#' area = search_locations(cli, "Ithaca")$area_id[[1]]
-#' get_boundary_by_area_id(cli, area)
+#' # Ithaca, NY: the area_id column of search_locations(client(), "Ithaca")
+#' try(get_boundary_by_area_id(client(), "67444040-e29c-4c11-b7c4-43a5b4602161"))
 #' @export
 get_boundary_by_area_id = si_get_polygon_by_area_id
 
@@ -208,7 +207,7 @@ get_boundary_by_area_id = si_get_polygon_by_area_id
 #' @return A tibble with the same columns as
 #'   \code{get_boundary_by_location_id()}; \code{geometry} is a GeoJSON string.
 #' @examplesIf curl::has_internet()
-#' get_boundary_by_place_name(client(), "Los Angeles")
+#' try(get_boundary_by_place_name(client(), "Los Angeles"))
 #' @export
 get_boundary_by_place_name = function(client, query, country = NULL, state = NULL) {
   si_get_polygon_by_place_name(client, place_name = query, country = country, state = state)
@@ -226,7 +225,7 @@ get_boundary_by_place_name = function(client, query, country = NULL, state = NUL
 #' @return A tibble of scorecard results, one row per scoring run, newest
 #'   first (\code{computed_at}). The first row is the current grade.
 #' @examplesIf curl::has_internet()
-#' get_scorecard(client(), "000000000000018", limit = 5)
+#' try(get_scorecard(client(), "000000000000018", limit = 5))
 #' @export
 get_scorecard = si_get_scorecard_results
 
@@ -253,8 +252,8 @@ get_scorecard = si_get_scorecard_results
 #'   column. Zero rows (same columns) when the location has no sites. An
 #'   unknown location raises an \code{si_http_error} with status 404.
 #' @examplesIf curl::has_internet()
-#' sites = get_sites(client(), "000000000000018", limit = 50)
-#' table(sites$type)
+#' sites = try(get_sites(client(), "000000000000018", limit = 50))
+#' if (!inherits(sites, "try-error")) table(sites$type)
 #' @export
 get_sites = si_get_sites
 

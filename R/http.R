@@ -341,6 +341,14 @@ si_parse_body = function(status, body_text, simplify = TRUE) {
   parsed
 }
 
+#' Scheme and host of a URL, for error messages
+#'
+#' @keywords internal
+#' @noRd
+si_url_host = function(url) {
+  sub("^(https?://[^/?#]+).*$", "\\1", as.character(url)[[1]])
+}
+
 #' httr2 backend
 #'
 #' 60 s per request. A failed connection signals `si_connection_error`, a
@@ -372,7 +380,11 @@ si_backend_httr2 = function(req) {
       }
       if (inherits(e, "httr2_failure") || !is.null(e$parent)) {
         si_signal_error(
-          paste0("Could not reach the server: ", conditionMessage(e)),
+          paste0(
+            "Could not reach ", si_url_host(req$url), ": ",
+            sub("[.[:space:]]+$", "", gsub("\\s*\n\\s*", " ", conditionMessage(if (is.null(e$parent)) e else e$parent))),
+            ". The service may be down; try again later."
+          ),
           class = "si_connection_error"
         )
       }
@@ -406,7 +418,11 @@ si_backend_webr = function(req) {
   res = jsonlite::fromJSON(as.character(out), simplifyVector = TRUE)
   if (!is.null(res$error)) {
     si_signal_error(
-      paste0("Could not reach the server: ", res$error),
+      paste0(
+        "Could not reach ", si_url_host(req$url), ": ",
+        sub("[.[:space:]]+$", "", gsub("\\s*\n\\s*", " ", as.character(res$error))),
+        ". The service may be down; try again later."
+      ),
       class = "si_connection_error"
     )
   }

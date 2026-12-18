@@ -35,7 +35,7 @@ home:
       links:
         title: LINKS
         text: |
-          [Dashboard](articles/dashboard.html)
+          [Dashboard](https://socialinfrastructure.info/)
           <br>
           [Paper](https://doi.org/10.1016/j.uclim.2022.101287)
           <br>
@@ -89,8 +89,6 @@ navbar:
     articles:
       text: Articles
       menu:
-        - text: Dashboard
-          href: articles/dashboard.html
         - text: Client API Reference
           href: articles/client-api.html
         - text: Workflows
@@ -148,6 +146,5 @@ articles:
       - get-started
   - title: Guides
     contents:
-      - dashboard
       - client-api
       - workflows

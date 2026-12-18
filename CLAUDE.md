@@ -26,7 +26,7 @@ Go down this list and stop at the first line that fits.
 |---|---|
 | `R/` | The package code. `R/wrappers.R` holds the exported names and their roxygen docs. |
 | `man/` | One help page per exported function (`?name`). |
-| `vignettes/` | `get-started.Rmd` (first walk-through), `workflows.Rmd`, `client-api.Rmd`, `dashboard.Rmd`. |
+| `vignettes/` | `get-started.Rmd` (first walk-through), `workflows.Rmd`, `client-api.Rmd`. |
 | `inst/CITATION` | How to cite (`citation("socialinfrascorer")`). `CITATION.cff` is the same for GitHub. |
 | `tests/` | `testthat/` unit tests; `test_agent_files.sh` checks these agent files. |
 | `.claude/skills/` | The router and six task skills. |

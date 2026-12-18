@@ -34,7 +34,7 @@ many thousands of sites, so pass \code{limit} to take just a sample.
 }
 \examples{
 \dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
-sites = get_sites(client(), "000000000000018", limit = 50)
-table(sites$type)
+sites = try(get_sites(client(), "000000000000018", limit = 50))
+if (!inherits(sites, "try-error")) table(sites$type)
 \dontshow{\}) # examplesIf}
 }
