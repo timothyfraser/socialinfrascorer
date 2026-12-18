@@ -4,7 +4,7 @@
 #   bash tests/test_agent_files.sh --online                  also check routes against <API base>/openapi.json
 #   bash tests/test_agent_files.sh --transcript FILE         check a saved agent answer for unknown functions or routes
 # Checks: 1 exports read from EXPORTS_FROM; 2 every cited function exists; 3 every export is in a task skill;
-# 4 every REST route in si-rest-api is one of the 27 public routes; 5 relative links resolve and every http(s)
+# 4 every REST route in si-rest-api is one of the 28 public routes; 5 relative links resolve and every http(s)
 # address is in .claude/links.csv; 6 front matter; 7 sizes (SKILL.md < 150 lines, CLAUDE.md < 200, no paragraph
 # over 400 characters, exactly 7 skills); 8 no secrets or private paths; 9 AGENTS.md mentions CLAUDE.md.
 set -u
@@ -56,11 +56,12 @@ ROUTES = [
     "/cities/{id_or_name}/sites", "/cities/{id_or_name}/sites/geojson", "/cities/{id_or_name}/grid/geojson",
     "/cities/{id_or_name}/grid/infra/geojson", "/cities/{id_or_name}/summary",
     "/locations", "/locations/suggest", "/locations/ranks", "/locations/resolve/{id_or_name}",
+    "/locations/{location_id}/sites/geojson",
     "/scorecard", "/scorecard/cities", "/scorecard/rankings", "/scorecard/compare", "/scorecard/random",
     "/scorecard/{id_or_name}", "/scorecard/{id_or_name}/breakdown", "/benchmarks",
     "/access/summary", "/access/{location_id}", "/access/{location_id}/surface",
 ]
-assert len(ROUTES) == 27
+assert len(ROUTES) == 28
 
 if env.get("ONLINE") == "1" and mode == "repo":
     try:

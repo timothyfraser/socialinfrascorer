@@ -53,7 +53,7 @@ Search for a place, then read its scorecard, sites and boundary. Ithaca is
 search_locations(cli, "Ithaca")
 
 scores = get_scorecard(cli, "000000000000018")
-sites  = get_sites(cli, "000000000000018")   # every site, with longitude and latitude
+sites  = get_sites(cli, "000000000000018")   # the sites the grade counts, with longitude and latitude
 poly   = get_boundary_by_location_id(cli, "000000000000018")
 ```
 

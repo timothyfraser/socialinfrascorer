@@ -8,9 +8,9 @@
 
 * Local: Windows 11, R 4.5.2, `R CMD check --as-cran` on a tarball built
   from a fresh clone (2026-12-17).
-* GitHub Actions (`.github/workflows/R-CMD-check.yaml`): macOS, Windows and
-  Ubuntu with R release, plus Ubuntu with R devel and oldrel-1. Results are
-  added here after its first run.
+* GitHub Actions (`.github/workflows/R-CMD-check.yaml`, `--as-cran`): macOS,
+  Windows and Ubuntu with R release, plus Ubuntu with R devel and oldrel-1;
+  all passed (2026-12-17).
 
 ## Notes
 

@@ -18,7 +18,7 @@ Go down this list and stop at the first line that fits.
 4. You want to score a new area: use this package with a free account.
 5. Something failed: skill [`si-troubleshoot`](.claude/skills/si-troubleshoot/SKILL.md).
 
-The package talks to Supabase Auth and PostgREST. It does not call the REST API above; that is a separate, read-only path.
+`get_sites()` reads the open REST API above (one request, no account, no key, no credentials sent). Everything else in the package uses Supabase Auth and PostgREST.
 
 ## The repository
 
@@ -51,7 +51,7 @@ The package talks to Supabase Auth and PostgREST. It does not call the REST API 
 4. After `submit_request()`, wait at least 30 seconds between `get_request_status()` calls. Use `Sys.sleep(30)`.
 5. On an HTTP 429, wait the `Retry-After` seconds, then retry once. Do not loop.
 6. Never put a password, key or token in code or in a file. Read them from environment variables.
-7. `client()` needs no setup. `SUPABASE_URL` and `SUPABASE_ANON_KEY` only override the defaults.
+7. `client()` needs no setup. `SUPABASE_URL` and `SUPABASE_ANON_KEY` (and `SI_API_URL` for `get_sites()`) only override the defaults.
 8. Read a function's arguments from its help page (`?name`), not from memory or from this file.
 9. The Python package, [`socialinfrascorepy`](https://github.com/timothyfraser/socialinfrascorepy), has the same function names.
 10. Fair use is rolling hourly and daily limits. Read them from `GET /meta`, or your own from `get_remaining_queries()`.

@@ -11,25 +11,30 @@ get_sites(client, location_id, limit = Inf)
 
 \item{location_id}{Location identifier.}
 
-\item{limit}{Maximum rows (default \code{Inf}, every site).}
+\item{limit}{Maximum rows (default \code{Inf}, every site). A finite
+\code{limit} keeps the first rows in the order served.}
 }
 \value{
-A tibble with one row per site, including \code{name}, \code{type},
-\code{source_id} and \code{source_confidence}, plus \code{longitude} and
-\code{latitude} (WGS 84) taken from the site's point. There is no
-\code{geometry} column. \code{source_confidence} is Overture's 0 to 1
-confidence that the place exists; sites from other sources (some places
-already scored also include Google Places sites) have none. Zero rows
-when the location has no sites.
+A tibble with one row per real-world site, the same sites the
+scorecard's grade counts: a Google Places place and an Overture place that
+are the same site appear once. Columns, in this order: \code{place_id},
+\code{name}, \code{type}, \code{sources} (\code{"google_places"},
+\code{"overture"} or \code{"google_places+overture"}, naming the provider
+or both), \code{longitude} and \code{latitude} (WGS 84, from the site's
+point; \code{NA} when the point is missing). There is no \code{geometry}
+column. Zero rows (same columns) when the location has no sites. An
+unknown location raises an \code{si_http_error} with status 404.
 }
 \description{
-No sign-in needed. Every site of the place is returned: the function pages
-through the sites internally (ordered by \code{id}) until all are in hand or
-\code{limit} is reached, with a short pause between pages. A large city has
+No account and no sign-in needed. The sites come from the open REST API
+(one request to \code{/locations/<location_id>/sites/geojson}), not from the
+Supabase project, and no credentials are sent. The API has already merged
+the sources, so these are the same sites the grade counts. A large city has
 many thousands of sites, so pass \code{limit} to take just a sample.
 }
 \examples{
 \dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
-get_sites(client(), "000000000000018", limit = 50)
+sites = get_sites(client(), "000000000000018", limit = 50)
+table(sites$type)
 \dontshow{\}) # examplesIf}
 }

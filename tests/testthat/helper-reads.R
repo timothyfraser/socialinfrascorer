@@ -37,29 +37,32 @@ reads_param = function(req, name) {
 
 reads_path = function(req) sub("\\?.*$", "", sub("^https://example\\.supabase\\.co", "", req$url))
 
-# A FeatureCollection of Point sites with ids start..end.
-reads_site_features = function(ids, location_id = "L1") {
+# The body of GET <api_url>/locations/<id>/sites/geojson: a FeatureCollection
+# of Point sites 1..n (RFC 7946), with the API's metadata and n_features.
+reads_site_features = function(ids) {
   list(
     type = "FeatureCollection",
     features = lapply(ids, function(i) {
       list(
         type = "Feature",
         geometry = list(type = "Point", coordinates = list(-122 + i / 1e5, 37.5)),
-        properties = list(id = i, location_id = location_id, name = paste0("site ", i), source_confidence = NULL)
+        properties = list(
+          place_id = paste0("p", i),
+          name = paste0("site ", i),
+          type = c("Park", "Place of Worship")[[i %% 2 + 1]],
+          source = "google_places",
+          sources = c("google_places", "overture", "google_places+overture")[[i %% 3 + 1]]
+        )
       )
-    })
+    }),
+    metadata = list(location_id = "L1"),
+    n_features = length(ids)
   )
 }
 
-# A fake `sites` endpoint holding `n` sites; answers by `offset` and `limit`.
+# A fake sites route holding `n` sites; answers every call with all of them.
 reads_sites_backend = function(n) {
-  reads_backend(function(req, k) {
-    offset = as.integer(reads_param(req, "offset"))
-    limit = as.integer(reads_param(req, "limit"))
-    ids = seq_len(n)
-    ids = ids[ids > offset][seq_len(min(limit, max(0L, n - offset)))]
-    reads_reply(reads_site_features(ids))
-  })
+  reads_backend(function(req, k) reads_reply(reads_site_features(seq_len(n))))
 }
 
 reads_polygon = list(

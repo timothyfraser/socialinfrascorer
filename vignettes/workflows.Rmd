@@ -135,7 +135,7 @@ to try again.
 
 | Function | Description |
 |----------|-------------|
-| `get_sites()` | Retrieve every site for a location |
+| `get_sites()` | Retrieve the sites the grade counts for a location |
 | `get_scorecard()` | Retrieve scorecard metrics |
 
 ### Requests and fair use (free account)

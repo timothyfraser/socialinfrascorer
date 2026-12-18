@@ -17,6 +17,8 @@
 #'
 #' Reading data (locations, boundaries, scorecards, sites) needs no account.
 #' Reads send your token when you are signed in, and the public key otherwise.
+#' The one exception is \code{get_sites()}, which reads the open REST API at
+#' \code{api_url} and sends no credentials at all.
 #' Signing in keeps your session inside the client: a sign-in that is about to
 #' expire is renewed automatically, and your copy of the client sees the new
 #' token. Failed requests raise an R condition of class \code{si_http_error}
@@ -32,6 +34,9 @@
 #' @param access_token Optional authenticated access token.
 #' @param refresh_token Optional refresh token. With it the client can renew
 #'   the access token itself.
+#' @param api_url Base URL of the open REST API that \code{get_sites()} reads.
+#'   Defaults to the scorecard's public API, or to the environment variable
+#'   \code{SI_API_URL} when it is set. A trailing slash is dropped.
 #'
 #' @return A client object used by package functions.
 #' @examples
@@ -227,24 +232,29 @@ get_scorecard = si_get_scorecard_results
 
 #' Get social-infrastructure sites for a location
 #'
-#' No sign-in needed. Every site of the place is returned: the function pages
-#' through the sites internally (ordered by \code{id}) until all are in hand or
-#' \code{limit} is reached, with a short pause between pages. A large city has
+#' No account and no sign-in needed. The sites come from the open REST API
+#' (one request to \code{/locations/<location_id>/sites/geojson}), not from the
+#' Supabase project, and no credentials are sent. The API has already merged
+#' the sources, so these are the same sites the grade counts. A large city has
 #' many thousands of sites, so pass \code{limit} to take just a sample.
 #'
 #' @param client A client from \code{client()}.
 #' @param location_id Location identifier.
-#' @param limit Maximum rows (default \code{Inf}, every site).
+#' @param limit Maximum rows (default \code{Inf}, every site). A finite
+#'   \code{limit} keeps the first rows in the order served.
 #'
-#' @return A tibble with one row per site, including \code{name}, \code{type},
-#'   \code{source_id} and \code{source_confidence}, plus \code{longitude} and
-#'   \code{latitude} (WGS 84) taken from the site's point. There is no
-#'   \code{geometry} column. \code{source_confidence} is Overture's 0 to 1
-#'   confidence that the place exists; sites from other sources (some places
-#'   already scored also include Google Places sites) have none. Zero rows
-#'   when the location has no sites.
+#' @return A tibble with one row per real-world site, the same sites the
+#'   scorecard's grade counts: a Google Places place and an Overture place that
+#'   are the same site appear once. Columns, in this order: \code{place_id},
+#'   \code{name}, \code{type}, \code{sources} (\code{"google_places"},
+#'   \code{"overture"} or \code{"google_places+overture"}, naming the provider
+#'   or both), \code{longitude} and \code{latitude} (WGS 84, from the site's
+#'   point; \code{NA} when the point is missing). There is no \code{geometry}
+#'   column. Zero rows (same columns) when the location has no sites. An
+#'   unknown location raises an \code{si_http_error} with status 404.
 #' @examplesIf curl::has_internet()
-#' get_sites(client(), "000000000000018", limit = 50)
+#' sites = get_sites(client(), "000000000000018", limit = 50)
+#' table(sites$type)
 #' @export
 get_sites = si_get_sites
 

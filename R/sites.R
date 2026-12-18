@@ -1,40 +1,45 @@
-#' One page of sites from a GeoJSON FeatureCollection
+#' The sites FeatureCollection as a tibble
 #'
-#' @param data The reply of `si_perform(..., simplify = FALSE)`.
-#' @return A tibble: each feature's properties plus `longitude` and
-#'   `latitude` from its Point.
+#' @param data The reply of `si_perform_public(..., simplify = FALSE)`.
+#' @return A tibble with `place_id`, `name`, `type`, `sources` (character) and
+#'   `longitude`, `latitude` (double, from the Point; `NA` when the geometry is
+#'   missing or not a Point). One row per feature, in the order served.
 #' @keywords internal
 #' @noRd
 si_sites_tibble = function(data) {
   features = si_geo_features(data)
-  if (length(features) == 0) {
-    return(dplyr::tibble(
-      id = character(),
-      location_id = character(),
-      longitude = numeric(),
-      latitude = numeric()
-    ))
+  # One text value, or NA when the property is missing or null.
+  text = function(props, name) {
+    v = props[[name]]
+    if (is.null(v) || length(v) == 0 || is.na(v[[1]])) NA_character_ else as.character(v[[1]])
   }
-  rows = lapply(features, function(f) {
-    out = si_props_row(f$properties %||% list())
-    coords = f$geometry$coordinates
-    out$longitude = if (length(coords) >= 2) as.numeric(coords[[1]]) else NA_real_
-    out$latitude = if (length(coords) >= 2) as.numeric(coords[[2]]) else NA_real_
-    out
-  })
-  dplyr::bind_rows(rows)
+  # Longitude and latitude of a Point; NA for anything else.
+  coord = function(f, i) {
+    g = f$geometry
+    ok = is.list(g) && identical(g$type, "Point") && length(g$coordinates) >= 2
+    if (ok) as.numeric(g$coordinates[[i]]) else NA_real_
+  }
+  dplyr::tibble(
+    place_id = vapply(features, function(f) text(f$properties, "place_id"), character(1)),
+    name = vapply(features, function(f) text(f$properties, "name"), character(1)),
+    type = vapply(features, function(f) text(f$properties, "type"), character(1)),
+    sources = vapply(features, function(f) text(f$properties, "sources"), character(1)),
+    longitude = vapply(features, function(f) coord(f, 1L), numeric(1)),
+    latitude = vapply(features, function(f) coord(f, 2L), numeric(1))
+  )
 }
 
-#' Get all sites of a location, page by page
+#' Get the sites of a location from the open REST API
 #'
-#' Reads `GET /rest/v1/sites` in pages of at most 1,000 rows, ordered by
-#' `id`, until a page comes back short or `limit` rows are in hand.
+#' One GET to `<api_url>/locations/<location_id>/sites/geojson`. The API has
+#' already merged sources, so each real-world site is one row. No credentials
+#' are sent.
 #'
 #' @param client A client from `client()`.
 #' @param location_id Text location identifier from `public.location.location_id`.
 #' @param limit Maximum rows to return (default `Inf`, every site).
 #'
-#' @return A tibble of sites rows.
+#' @return A tibble of sites.
 #' @keywords internal
 #' @noRd
 si_get_sites = function(client, location_id, limit = Inf) {
@@ -46,38 +51,16 @@ si_get_sites = function(client, location_id, limit = Inf) {
     stop("`limit` must be a single number of at least 1 (use `Inf` for every site).")
   }
 
-  page_size = 1000L
-  left = floor(limit)
-  offset = 0
-  pages = list()
+  url = paste0(
+    client$api_url, "/locations/",
+    utils::URLencode(trimws(location_id), reserved = TRUE),
+    "/sites/geojson"
+  )
+  data = si_perform_public(url, retry = TRUE, simplify = FALSE)
+  sites = si_sites_tibble(data)
 
-  repeat {
-    asked = as.integer(min(page_size, left))
-    data = si_perform(
-      client,
-      "/rest/v1/sites",
-      method = "GET",
-      query = list(
-        location_id = paste0("eq.", trimws(location_id)),
-        order = "id",
-        limit = asked,
-        offset = offset
-      ),
-      auth = FALSE,
-      headers = list(Accept = "application/geo+json"),
-      retry = TRUE,
-      simplify = FALSE
-    )
-    page = si_sites_tibble(data)
-    pages[[length(pages) + 1L]] = page
-
-    left = left - asked
-    offset = offset + asked
-    if (nrow(page) < asked || left <= 0) {
-      break
-    }
-    Sys.sleep(getOption("socialinfrascorer.page_pause", 0.1))
+  if (is.finite(limit) && nrow(sites) > limit) {
+    sites = sites[seq_len(floor(limit)), ]
   }
-
-  dplyr::bind_rows(pages)
+  sites
 }

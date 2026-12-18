@@ -16,12 +16,12 @@ description: Use to read public scores, cities and sites over HTTP with no packa
 
 ## The routes
 
-Every route is a `GET`. There are 27. The base URL is `base` in the examples below; copy it from the example, not from memory.
+Every route is a `GET`. There are 28. The base URL is `base` in the examples below; copy it from the example, not from memory.
 
 | Group | Routes |
 |---|---|
 | Service | `/`, `/health`, `/meta` |
-| Cities and sites | `/sites/stats`, `/cities`, `/cities/{id_or_name}`, `/cities/{id_or_name}/meta`, `/cities/{id_or_name}/sites`, `/cities/{id_or_name}/sites/geojson`, `/cities/{id_or_name}/grid/geojson`, `/cities/{id_or_name}/grid/infra/geojson`, `/cities/{id_or_name}/summary`, `/locations`, `/locations/suggest`, `/locations/ranks`, `/locations/resolve/{id_or_name}` |
+| Cities and sites | `/sites/stats`, `/cities`, `/cities/{id_or_name}`, `/cities/{id_or_name}/meta`, `/cities/{id_or_name}/sites`, `/cities/{id_or_name}/sites/geojson`, `/cities/{id_or_name}/grid/geojson`, `/cities/{id_or_name}/grid/infra/geojson`, `/cities/{id_or_name}/summary`, `/locations`, `/locations/{location_id}/sites/geojson`, `/locations/suggest`, `/locations/ranks`, `/locations/resolve/{id_or_name}` |
 | Scorecards | `/scorecard`, `/scorecard/cities`, `/scorecard/rankings`, `/scorecard/compare`, `/scorecard/random`, `/scorecard/{id_or_name}`, `/scorecard/{id_or_name}/breakdown`, `/benchmarks` |
 | Access | `/access/summary`, `/access/{location_id}`, `/access/{location_id}/surface` |
 
@@ -49,6 +49,8 @@ counts = jsonlite::fromJSON(paste0(base, "/scorecard/seattle/breakdown"))$counts
 ```r
 parks = jsonlite::fromJSON(paste0(base, "/cities/seattle/sites?type=", utils::URLencode("Park")))
 ```
+
+   The same sites by location id, as GeoJSON (what `get_sites()` reads): `/locations/{location_id}/sites/geojson`. Each feature is a Point with `place_id`, `name`, `type`, `source` and `sources`. Unknown id: 404 with an `error` field.
 
 4. **The live limits:** `/meta`. Read `request_limits` for drawn-area size, vertex cap and fair use. Do this whenever you state a limit.
 
