@@ -25,6 +25,6 @@ No sign-in needed. The usual names of a few official places (for example
 }
 \examples{
 \dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
-get_boundary_by_place_name(client(), "Los Angeles")
+try(get_boundary_by_place_name(client(), "Los Angeles"))
 \dontshow{\}) # examplesIf}
 }

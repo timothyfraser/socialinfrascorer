@@ -33,6 +33,10 @@
 * `get_themes()` and `get_theme_keywords()` are no longer exported.
 * `submit_request()` no longer takes `theme_ids`, `n_keywords` or
   `sites_grid_sqkm`.
+* Removed the "Dashboard (Coming Soon)" vignette. The dashboard is live at
+  <https://socialinfrastructure.info/>.
+* Examples that read the live service no longer stop with an error when it
+  cannot be reached. They print the error and continue.
 
 ## Details
 

@@ -21,7 +21,9 @@ No sign-in needed.
 \examples{
 \dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
 cli = client()
-area = search_locations(cli, "Ithaca")$area_id[[1]]
-get_boundary_by_area_id(cli, area)
+found = try(search_locations(cli, "Ithaca"))
+if (!inherits(found, "try-error") && nrow(found) > 0) {
+  try(get_boundary_by_area_id(cli, found$area_id[[1]]))
+}
 \dontshow{\}) # examplesIf}
 }

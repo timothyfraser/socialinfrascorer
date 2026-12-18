@@ -31,6 +31,6 @@ still finds them, listed first with their real name.
 }
 \examples{
 \dontshow{if (curl::has_internet()) withAutoprint(\{ # examplesIf}
-search_locations(client(), "Ithaca")
+try(search_locations(client(), "Ithaca"))
 \dontshow{\}) # examplesIf}
 }

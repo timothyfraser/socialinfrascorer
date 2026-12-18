@@ -299,6 +299,12 @@ test_that("B7: a connection failure is retried on reads, a time-out is not", {
   expect_length(fake$calls(), 1)
 })
 
+test_that("B12: si_url_host keeps only scheme and host for connection messages", {
+  expect_equal(si_url_host("https://example.supabase.co/rest/v1/x?y=1"), "https://example.supabase.co")
+  expect_equal(si_url_host("http://localhost:8000/health"), "http://localhost:8000")
+  expect_equal(si_url_host("https://example.org"), "https://example.org")
+})
+
 test_that("the webR backend fails clearly outside webR", {
   skip_if(nzchar(system.file(package = "webr")))
   expect_error(si_backend_webr(list()), "only works inside webR")
